@@ -6,11 +6,15 @@
       "WEB": {
         "method": "WEB",
         "enabled": true,
-        "subject": "High humidity in ${alarmOriginatorName}",
-        "body": "${alarmType} opened at ${alarmOriginatorName}. Severity ${alarmSeverity}. Review the latest relative humidity and alarm ${alarmId}.",
+        "subject": "Humidity alarm ${action}: ${alarmOriginatorName}",
+        "body": "${alarmType} was ${action} for ${alarmOriginatorName} (severity ${alarmSeverity}, status ${alarmStatus}). Alarm ${alarmId}. Check the latest relative humidity on the Smart Classroom dashboard.",
         "additionalConfig": {
-          "icon": {"enabled": false},
-          "actionButtonConfig": {"enabled": false}
+          "icon": {
+            "enabled": false
+          },
+          "actionButtonConfig": {
+            "enabled": false
+          }
         }
       }
     }

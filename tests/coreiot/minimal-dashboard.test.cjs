@@ -114,9 +114,9 @@ for (const [variant, dashboard, hasTemperature] of [
     });
 
     test(`${variant} dashboard controls the LED with two-way RPC and displays its reported state`, () => {
-        const commands = widgets.filter(item => item.type === 'rpc').map(({ typeFullFqn, config }) => {
+        const stock = widgets.filter(item => item.typeFullFqn === 'system.control_widgets.rpcbutton');
+        const commands = stock.map(({ config }) => {
             const { methodName, methodParams, oneWayElseTwoWay, requestPersistent, showError, requestTimeout } = config.settings;
-            assert.equal(typeFullFqn, 'system.control_widgets.rpcbutton');
             assert.deepEqual(config.targetDevice, { type: 'entity', entityAliasId: alias.id });
             assert.equal(oneWayElseTwoWay, false);
             assert.equal(requestPersistent, false);
@@ -125,6 +125,15 @@ for (const [variant, dashboard, hasTemperature] of [
             return [methodName, JSON.parse(methodParams)];
         });
         assert.deepEqual(commands, [['setLamp', true], ['setLamp', false]]);
+        // The ACK-status widget (PENDING/CONFIRMED/FAILED) targets the same device and only the lamp.
+        const rpcWidgets = widgets.filter(item => item.type === 'rpc');
+        assert.equal(rpcWidgets.length, stock.length + 1);
+        const status = widget('Remote control (ACK-confirmed)');
+        assert.equal(status.typeFullFqn, 'tenant.smart_classroom_command_control');
+        assert.deepEqual(status.config.targetDevice, { type: 'entity', entityAliasId: alias.id });
+        assert.equal(status.config.settings.requestTimeout, 10000);
+        assert.deepEqual(status.config.settings.commands.map(({ method, params }) => [method, params]),
+            [['setLamp', true], ['setLamp', false]]);
         const reported = dataKeys(widget('Board LED (last reported)'));
         assert.deepEqual(reported.map(key => [key.name, key.type]), [['lamp', 'timeseries']]);
         assert.equal(format(reported[0], 0, true), 'On');
@@ -149,6 +158,8 @@ for (const [variant, dashboard, hasTemperature] of [
         const events = widget('Gateway AI events');
         assert.equal(events.typeFullFqn, 'system.cards.timeseries_table');
         assert.equal(events.config.settings.showTimestamp, true);
-        assert.deepEqual(dataKeys(events).map(key => [key.name, key.type]), [['aiEvent', 'timeseries']]);
+        // Keys published by Person B's gateway (origin/main gateway/bridge.py): aiEvent and aiModel.
+        assert.deepEqual(dataKeys(events).map(key => [key.name, key.type]),
+            [['aiEvent', 'timeseries'], ['aiModel', 'timeseries']]);
     });
 }

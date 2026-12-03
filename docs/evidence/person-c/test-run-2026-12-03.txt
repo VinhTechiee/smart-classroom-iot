@@ -1,0 +1,157 @@
+# Person C regression run 2026-12-03T10:08:52Z on feature/coreiot @ 9420db5 + uncommitted Person C work
+
+## python -m unittest discover -s tests/coreiot -p 'test_*.py' -v
+test_ack_validation_and_known_failure_preserve_actual_state (test_gateway_simulator.RpcBridgeTests.test_ack_validation_and_known_failure_preserve_actual_state) ... ok
+test_concurrent_acks_are_paired_by_classroom_and_unique_command_id (test_gateway_simulator.RpcBridgeTests.test_concurrent_acks_are_paired_by_classroom_and_unique_command_id) ... ok
+test_expired_ack_does_not_resolve_timeout_or_next_session (test_gateway_simulator.RpcBridgeTests.test_expired_ack_does_not_resolve_timeout_or_next_session) ... ok
+test_invalid_rpc_and_unknown_device_fail_without_local_command (test_gateway_simulator.RpcBridgeTests.test_invalid_rpc_and_unknown_device_fail_without_local_command) ... ok
+test_pending_and_recent_stores_are_bounded (test_gateway_simulator.RpcBridgeTests.test_pending_and_recent_stores_are_bounded) ... ok
+test_pending_duplicates_are_suppressed_and_completed_response_replayed (test_gateway_simulator.RpcBridgeTests.test_pending_duplicates_are_suppressed_and_completed_response_replayed) ... ok
+test_retained_and_unrecognized_topics_do_not_dispatch (test_gateway_simulator.RpcBridgeTests.test_retained_and_unrecognized_topics_do_not_dispatch) ... ok
+test_disconnected_commands_are_cleaned_and_do_not_run_after_reconnect (test_gateway_simulator.SimulatorTests.test_disconnected_commands_are_cleaned_and_do_not_run_after_reconnect) ... ok
+test_dropped_ack_still_executes_and_offline_device_does_not (test_gateway_simulator.SimulatorTests.test_dropped_ack_still_executes_and_offline_device_does_not) ... ok
+test_first_seen_qos_duplicate_and_conflicting_requests_publish_each_state (test_gateway_simulator.SimulatorTests.test_first_seen_qos_duplicate_and_conflicting_requests_publish_each_state) ... ok
+test_late_ack_does_not_replace_timeout_but_telemetry_reports_execution (test_gateway_simulator.SimulatorTests.test_late_ack_does_not_replace_timeout_but_telemetry_reports_execution) ... ok
+test_minimal_can_run_before_led_support_is_confirmed (test_gateway_simulator.SimulatorTests.test_minimal_can_run_before_led_support_is_confirmed) ... ok
+test_minimal_rpc_reports_both_led_states_without_extended_actuators (test_gateway_simulator.SimulatorTests.test_minimal_rpc_reports_both_led_states_without_extended_actuators) ... ok
+test_two_actuators_report_fresh_state_after_execution (test_gateway_simulator.SimulatorTests.test_two_actuators_report_fresh_state_after_execution) ... ok
+test_bad_telemetry_types_and_identity_are_rejected (test_gateway_simulator.TelemetryTests.test_bad_telemetry_types_and_identity_are_rejected) ... ok
+test_connection_defaults_tls_and_keeps_credentials_out_of_url (test_gateway_simulator.TelemetryTests.test_connection_defaults_tls_and_keeps_credentials_out_of_url) ... ok
+test_minimal_rejects_invalid_humidity_and_optional_values (test_gateway_simulator.TelemetryTests.test_minimal_rejects_invalid_humidity_and_optional_values) ... ok
+test_minimal_telemetry_only_contains_available_measurements (test_gateway_simulator.TelemetryTests.test_minimal_telemetry_only_contains_available_measurements) ... ok
+test_shared_telemetry_preserves_values_and_timestamp (test_gateway_simulator.TelemetryTests.test_shared_telemetry_preserves_values_and_timestamp) ... ok
+test_auth_subscription_rpc_state_qos_retransmission_and_reconnect (test_mqtt_loopback.MqttLoopbackTests.test_auth_subscription_rpc_state_qos_retransmission_and_reconnect) ... ok
+test_minimal_cli_publishes_available_values_and_led_ack (test_mqtt_loopback.MqttLoopbackTests.test_minimal_cli_publishes_available_values_and_led_ack) ... ok
+test_rpc_received_before_suback_executes_after_subscription_is_granted (test_mqtt_loopback.MqttLoopbackTests.test_rpc_received_before_suback_executes_after_subscription_is_granted) ... ok
+test_shutdown_is_bounded_when_broker_never_acknowledges_publish (test_mqtt_loopback.MqttLoopbackTests.test_shutdown_is_bounded_when_broker_never_acknowledges_publish) ... ok
+test_cli_does_not_print_untrusted_request_errors (test_ota_delivery.OtaDeliveryTests.test_cli_does_not_print_untrusted_request_errors) ... ok
+test_cli_requires_https_before_sending_token (test_ota_delivery.OtaDeliveryTests.test_cli_requires_https_before_sending_token) ... ok
+test_cli_verifies_each_release_without_printing_token (test_ota_delivery.OtaDeliveryTests.test_cli_verifies_each_release_without_printing_token) ... ok
+test_download_uses_assigned_title_and_version (test_ota_delivery.OtaDeliveryTests.test_download_uses_assigned_title_and_version) ... ok
+test_invalid_download_is_rejected (test_ota_delivery.OtaDeliveryTests.test_invalid_download_is_rejected) ... ok
+test_oversized_metadata_stops_before_download (test_ota_delivery.OtaDeliveryTests.test_oversized_metadata_stops_before_download) ... ok
+test_redirect_does_not_forward_the_device_token (test_ota_delivery.OtaDeliveryTests.test_redirect_does_not_forward_the_device_token) ... ok
+test_unverified_metadata_stops_before_download (test_ota_delivery.OtaDeliveryTests.test_unverified_metadata_stops_before_download) ... ok
+test_wrong_assignment_stops_before_download (test_ota_delivery.OtaDeliveryTests.test_wrong_assignment_stops_before_download) ... ok
+test_cli_exit_codes (test_ota_package.OtaPackageTests.test_cli_exit_codes) ... ok
+test_image_must_fit_the_smallest_ota_slot (test_ota_package.OtaPackageTests.test_image_must_fit_the_smallest_ota_slot) ... ok
+test_partition_table_without_two_ota_slots_is_refused (test_ota_package.OtaPackageTests.test_partition_table_without_two_ota_slots_is_refused) ... ok
+test_person_a_release_build_is_a_valid_yolouno_package (test_ota_package.OtaPackageTests.test_person_a_release_build_is_a_valid_yolouno_package) ... ok
+test_valid_esp32_s3_image_reports_metadata_and_requests (test_ota_package.OtaPackageTests.test_valid_esp32_s3_image_reports_metadata_and_requests) ... ok
+test_version_and_title_are_validated (test_ota_package.OtaPackageTests.test_version_and_title_are_validated) ... ok
+test_wrong_board_or_not_an_application_is_refused (test_ota_package.OtaPackageTests.test_wrong_board_or_not_an_application_is_refused) ... ok
+test_dashboards_reference_only_system_widgets_or_the_exported_tenant_widget (test_platform_compatibility.PlatformCompatibilityTests.test_dashboards_reference_only_system_widgets_or_the_exported_tenant_widget) ... ok
+test_device_api_endpoints_used_by_person_a_ota_client_exist (test_platform_compatibility.PlatformCompatibilityTests.test_device_api_endpoints_used_by_person_a_ota_client_exist) ... ok
+test_exports_are_current_and_free_of_secrets (test_platform_compatibility.PlatformCompatibilityTests.test_exports_are_current_and_free_of_secrets) ... ok
+test_notification_assets_use_supported_fields_and_triggers (test_platform_compatibility.PlatformCompatibilityTests.test_notification_assets_use_supported_fields_and_triggers) ... ok
+test_ota_requests_match_the_ota_package_api (test_platform_compatibility.PlatformCompatibilityTests.test_ota_requests_match_the_ota_package_api) ... ok
+test_secret_scanner_detects_tokens_and_unreplaced_ids (test_platform_compatibility.PlatformCompatibilityTests.test_secret_scanner_detects_tokens_and_unreplaced_ids) ... ok
+test_snapshot_is_the_coreiot_42_platform (test_platform_compatibility.PlatformCompatibilityTests.test_snapshot_is_the_coreiot_42_platform) ... ok
+test_widget_type_fields_are_accepted_by_post_widget_type (test_platform_compatibility.PlatformCompatibilityTests.test_widget_type_fields_are_accepted_by_post_widget_type) ... ok
+test_minimal_smoke_requires_temperature_only_when_requested (test_platform_smoke.PlatformSmokeTests.test_minimal_smoke_requires_temperature_only_when_requested) ... ok
+test_minimal_smoke_verifies_only_led_commands_and_restores_initial_state (test_platform_smoke.PlatformSmokeTests.test_minimal_smoke_verifies_only_led_commands_and_restores_initial_state) ... ok
+test_preflight_rejects_invalid_actuator_telemetry_before_sending_any_rpc (test_platform_smoke.PlatformSmokeTests.test_preflight_rejects_invalid_actuator_telemetry_before_sending_any_rpc) ... ok
+test_stale_ack_cannot_verify_a_new_command (test_platform_smoke.PlatformSmokeTests.test_stale_ack_cannot_verify_a_new_command) ... ok
+test_telemetry_must_be_current_at_the_time_of_the_ack (test_platform_smoke.PlatformSmokeTests.test_telemetry_must_be_current_at_the_time_of_the_ack) ... ok
+test_ai_keys_absent_by_default (test_simulator_scenarios.AiEventTests.test_ai_keys_absent_by_default) ... ok
+test_ai_keys_follow_person_b_schema_and_are_labelled_synthetic (test_simulator_scenarios.AiEventTests.test_ai_keys_follow_person_b_schema_and_are_labelled_synthetic) ... ok
+test_rule_labels (test_simulator_scenarios.AiEventTests.test_rule_labels) ... ok
+test_scenario_flags_are_validated_before_connecting (test_simulator_scenarios.CliTests.test_scenario_flags_are_validated_before_connecting) ... ok
+test_valid_scenario_reaches_the_connection_check (test_simulator_scenarios.CliTests.test_valid_scenario_reaches_the_connection_check) ... ok
+test_fail_ack_code_is_validated (test_simulator_scenarios.FailureTests.test_fail_ack_code_is_validated) ... ok
+test_failed_ack_keeps_state_and_publishes_no_new_state (test_simulator_scenarios.FailureTests.test_failed_ack_keeps_state_and_publishes_no_new_state) ... ok
+test_timeout_when_the_board_never_answers (test_simulator_scenarios.FailureTests.test_timeout_when_the_board_never_answers) ... ok
+test_command_triggered_samples_do_not_advance_the_sequence (test_simulator_scenarios.HumidityScenarioTests.test_command_triggered_samples_do_not_advance_the_sequence) ... ok
+test_invalid_sequences_are_rejected (test_simulator_scenarios.HumidityScenarioTests.test_invalid_sequences_are_rejected) ... ok
+test_loop_repeats_the_sequence (test_simulator_scenarios.HumidityScenarioTests.test_loop_repeats_the_sequence) ... ok
+test_threshold_cycle_steps_one_value_per_sample_and_holds_the_last (test_simulator_scenarios.HumidityScenarioTests.test_threshold_cycle_steps_one_value_per_sample_and_holds_the_last) ... ok
+test_offline_cycle_stops_telemetry_and_times_out_commands_then_recovers (test_simulator_scenarios.OnlineOfflineTests.test_offline_cycle_stops_telemetry_and_times_out_commands_then_recovers) ... ok
+test_offline_cycle_validation (test_simulator_scenarios.OnlineOfflineTests.test_offline_cycle_validation) ... ok
+Ran 66 tests in 2.604s
+OK
+
+## node --test tests/coreiot/*.test.cjs tests/coreiot/*.test.js
+ok 1 - widget JSON is reproducible from its sources and is a CoreIOT 4.2 rpc widget type
+ok 2 - a submitted request stays PENDING until the device ACK arrives
+ok 3 - matching ok:true ACK becomes CONFIRMED with the command id
+ok 4 - device failures, mismatches, malformed bodies and platform errors are FAILED
+ok 5 - JSON string bodies are parsed and late results after completion are ignored
+ok 6 - only setLamp/setDoor with Boolean params are ever sent
+ok 7 - device-supplied text is escaped and history is bounded
+ok 8 - button clicks use event delegation and a destroyed widget stops updating
+ok 9 - a too-short timeout setting falls back to the 10 s dashboard default
+ok 10 - device templates select the standard device API and require a tenant profile ID
+ok 11 - dashboard layout uses an unbound single classroom alias and has no overlapping widgets
+ok 12 - latest telemetry covers monitoring fields and keeps unknown states distinct from false
+ok 13 - system and history use stored telemetry times and independent freshness window
+ok 14 - controls issue four two-way, nonpersistent commands with native boolean params
+ok 15 - physical dashboard uses the expanded telemetry, active alarms and two-way Boolean controls
+ok 16 - public dashboard references only a separate entity and environmental measurements
+ok 17 - the RuleChain diagram in docs/COREIOT_RULECHAIN.md is generated from the exported chain
+ok 18 - documented thresholds and safe defaults match the server attribute example
+ok 19 - minimal profile and device payloads use the existing per-device MQTT path
+ok 20 - humidity dashboard uses a portable device alias and a nonoverlapping layout
+ok 21 - humidity dashboard plots humidity and reports telemetry and connectivity separately
+ok 22 - humidity dashboard controls the LED with two-way RPC and displays its reported state
+ok 23 - humidity dashboard binds active alarm objects and optional gateway events
+ok 24 - temperature and humidity dashboard uses a portable device alias and a nonoverlapping layout
+ok 25 - temperature and humidity dashboard plots humidity and reports telemetry and connectivity separately
+ok 26 - temperature and humidity dashboard controls the LED with two-way RPC and displays its reported state
+ok 27 - temperature and humidity dashboard binds active alarm objects and optional gateway events
+ok 28 - humidity notification rule matches the chain alarm and triggers on creation and recovery only
+ok 29 - humidity notification has one immediate Web delivery to one approved tenant user
+ok 30 - humidity export is reproducible and boots detached with no path into automatic RPC
+ok 31 - only matching classroom telemetry with numeric RH enters the graph
+ok 32 - the original reading cannot supply or override trusted freshness and control values
+ok 33 - freshness rejects absent, stale, future and superseded samples for alarms and LEDs
+ok 34 - alarm hysteresis and recovery continue independently of LED availability and override
+ok 35 - a valid configured threshold pair changes both alarm and LED thresholds
+ok 36 - LED candidates require explicit enable, release, activity and a state change
+ok 37 - persisted attempts suppress the same sample and a fresh sample inside the cooldown
+ok 38 - dispatch rereads controls and telemetry after saving an attempt
+ok 39 - command dispatch checks the deadline and ACK confirms application success only
+ok 40 - automation defaults to disabled and requires explicit release
+ok 41 - automation excludes missing, stale, implausibly future, and non-telemetry input
+ok 42 - fresh out-of-band readings make two-way boolean requests to the telemetry originator
+ok 43 - freshness gate suppresses superseded arrivals before alerts and automation
+ok 44 - hysteresis and already-reported state suppress repeat requests
+ok 45 - invalid inputs are suppressed for the affected actuator
+ok 46 - lamp requires motion and low light to turn on and turns off for inactivity or brightness
+ok 47 - missing, malformed, or inverted threshold settings cannot actuate
+ok 48 - RPC requires a matching boolean and an application-level success acknowledgement
+ok 49 - alert classification covers open, clear, deadband, and invalid readings
+ok 50 - door proximity alarm is opt-in and holds its state between distance thresholds
+ok 51 - sandbox export wires the actual scripts and stays detached and log-only for actuator automation
+ok 52 - simulator threshold-cycle telemetry drives two alarm lifecycles through the RuleChain
+ok 53 - simulator RPC responses map to CONFIRMED, FAILED(control_failed) and FAILED(device_timeout)
+ok 54 - T12 normal conditions: idempotent clear and no actuation
+ok 55 - T12 threshold exceeded: alarm opens and the LED is requested on
+ok 56 - T12 recovery and hysteresis: only crossing the recovery threshold switches back
+ok 57 - T12 invalid data is rejected before any decision
+ok 58 - T12 stale and future-dated data never actuate or change alarms
+ok 59 - T12 duplicate messages: the same or an older sample and the cooldown block repeats
+ok 60 - T12 manual override and disabled automation suppress actuation but keep the alarm
+ok 61 - T12 device disconnection: an inactive device is not commanded
+ok 62 - T12 failed actuator command: only an applied, matching ACK counts as success
+ok 63 - T12 single automation owner: the RuleChain RPC edge ships disconnected
+ok 64 - T13 alarm opens once, stays active in the band, clears and re-arms
+ok 65 - T13 recovery below the threshold with no active alarm sends nothing
+ok 66 - T13 the simulator threshold-cycle scenario yields two alarm lifecycles
+ok 67 - Yolo:Bit S3 identity raises alarms but never gets LED commands (no controllable lamp)
+ok 68 - unknown device names are ignored by the chain
+ok 69 - T13 notification rule targets exactly the chain's alarm type on creation and recovery
+# tests 69
+# pass 69
+# fail 0
+# skipped 0
+
+## python -m unittest discover -s tests/gateway -p 'test_*.py'
+Ran 6 tests in 13.310s
+
+OK
+
+## Person A host test (firmware/host_tests/control_logic_test.cpp, unmodified)
+PASS: door hysteresis/hold, invalid readings, timestamp wrap, light polarity/occupancy, command deadlines and config defaults
+
+## python coreiot/tools/build_exports.py --check
+verified 16 assets in coreiot\exports

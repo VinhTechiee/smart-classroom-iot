@@ -16,7 +16,7 @@
         "configurationVersion": 0,
         "configuration": {
           "scriptLang": "JS",
-          "jsScript": "return msgType === \"POST_TELEMETRY_REQUEST\" && !!metadata && !!msg &&\n    (metadata.deviceName === \"classroom-01-sim\" || metadata.deviceName === \"classroom-01\") &&\n    msg.deviceId === metadata.deviceName && typeof msg.humidity === \"number\" &&\n    isFinite(msg.humidity) && msg.humidity >= 0 && msg.humidity <= 100;"
+          "jsScript": "return msgType === \"POST_TELEMETRY_REQUEST\" && !!metadata && !!msg &&\n    [\"classroom-01-sim\",\"classroom-01\",\"classroom-yolobit\"].indexOf(metadata.deviceName) >= 0 &&\n    msg.deviceId === metadata.deviceName && typeof msg.humidity === \"number\" &&\n    isFinite(msg.humidity) && msg.humidity >= 0 && msg.humidity <= 100;"
         },
         "additionalInfo": {
           "layoutX": 220,

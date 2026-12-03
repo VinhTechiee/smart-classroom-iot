@@ -110,7 +110,14 @@ test('system and history use stored telemetry times and independent freshness wi
 });
 
 test('controls issue four two-way, nonpersistent commands with native boolean params', () => {
-    const actions = Object.values(widgets).filter(widget => widget.type === 'rpc');
+    const actions = Object.values(widgets).filter(widget => widget.typeFullFqn === 'system.control_widgets.rpcbutton');
+    const status = Object.values(widgets).filter(widget => widget.typeFullFqn === 'tenant.smart_classroom_command_control');
+    assert.equal(status.length, 1);
+    assert.equal(Object.values(widgets).filter(widget => widget.type === 'rpc').length, actions.length + 1);
+    assert.equal(status[0].config.targetDevice.entityAliasId, classroomAlias.id);
+    assert.deepEqual(status[0].config.targetDeviceAliasIds, [classroomAlias.id]);
+    assert.deepEqual(status[0].config.settings.commands.map(({ method, params }) => [method, params]),
+        [['setLamp', true], ['setLamp', false], ['setDoor', true], ['setDoor', false]]);
     const commands = actions.map(({ config }) => {
         const { methodName, methodParams, oneWayElseTwoWay, requestPersistent, showError } = config.settings;
         assert.equal(config.targetDevice.entityAliasId, classroomAlias.id);
@@ -131,10 +138,15 @@ test('physical dashboard uses the expanded telemetry, active alarms and two-way 
     const cards = Object.values(cfg.widgets);
     assert.equal(alias.filter.entityNameFilter, 'classroom-01');
     const keys = cards.flatMap(widget => (widget.config.datasources ?? []).flatMap(source => source.dataKeys));
-    assert.deepEqual([...new Set(keys.map(key => key.name))].sort(),
-        ['distance', 'door', 'fwVersion', 'humidity', 'lamp', 'light', 'motion', 'temperature']);
+    assert.deepEqual([...new Set(keys.map(key => key.name))].sort(), ['active', 'aiEvent', 'aiModel',
+        'distance', 'door', 'fwVersion', 'humidity', 'lamp', 'light', 'motion', 'temperature']);
+    assert.equal(keys.find(key => key.name === 'active').type, 'attribute');
     assert.deepEqual(cards.find(widget => widget.type === 'alarm').config.alarmFilterConfig.statusList, ['ACTIVE']);
-    assert.deepEqual(cards.filter(widget => widget.type === 'rpc').map(({ config }) => {
+    const statusWidget = cards.find(widget => widget.typeFullFqn === 'tenant.smart_classroom_command_control');
+    assert.equal(statusWidget.config.targetDevice.entityAliasId, alias.id);
+    assert.deepEqual(statusWidget.config.settings.commands.map(({ method, params }) => [method, params]),
+        [['setLamp', true], ['setLamp', false], ['setDoor', true], ['setDoor', false]]);
+    assert.deepEqual(cards.filter(widget => widget.typeFullFqn === 'system.control_widgets.rpcbutton').map(({ config }) => {
         assert.equal(config.targetDevice.entityAliasId, alias.id);
         assert.equal(config.settings.oneWayElseTwoWay, false);
         assert.equal(config.settings.requestPersistent, false);

@@ -310,7 +310,7 @@
         "bundleAlias": "charts",
         "typeAlias": "basic_timeseries",
         "type": "timeseries",
-        "row": 15,
+        "row": 20,
         "col": 0,
         "sizeX": 12,
         "sizeY": 6,
@@ -372,7 +372,7 @@
         "bundleAlias": "charts",
         "typeAlias": "basic_timeseries",
         "type": "timeseries",
-        "row": 15,
+        "row": 20,
         "col": 12,
         "sizeX": 12,
         "sizeY": 6,
@@ -507,7 +507,7 @@
         "bundleAlias": "charts",
         "typeAlias": "basic_timeseries",
         "type": "timeseries",
-        "row": 10,
+        "row": 15,
         "col": 0,
         "sizeX": 24,
         "sizeY": 5,
@@ -581,7 +581,7 @@
         "bundleAlias": "charts",
         "typeAlias": "basic_timeseries",
         "type": "timeseries",
-        "row": 21,
+        "row": 26,
         "col": 0,
         "sizeX": 12,
         "sizeY": 6,
@@ -643,7 +643,7 @@
         "bundleAlias": "cards",
         "typeAlias": "timeseries_table",
         "type": "timeseries",
-        "row": 21,
+        "row": 26,
         "col": 12,
         "sizeX": 12,
         "sizeY": 6,
@@ -692,6 +692,56 @@
             "enableSelectColumnDisplay": false
           }
         }
+      },
+      "c0de0001-5c1a-4e55-9a11-00000000c0a3": {
+        "id": "c0de0001-5c1a-4e55-9a11-00000000c0a3",
+        "typeFullFqn": "tenant.smart_classroom_command_control",
+        "type": "rpc",
+        "row": 10,
+        "col": 0,
+        "sizeX": 24,
+        "sizeY": 5,
+        "config": {
+          "title": "Remote control (ACK-confirmed)",
+          "showTitle": true,
+          "backgroundColor": "#ffffff",
+          "color": "#26354a",
+          "padding": "8px",
+          "dropShadow": true,
+          "enableFullscreen": false,
+          "targetDevice": {
+            "type": "entity",
+            "entityAliasId": "80ef0f9d-8edb-43d5-95f1-af0fbc809100"
+          },
+          "settings": {
+            "requestTimeout": 10000,
+            "commands": [
+              {
+                "label": "LED ON",
+                "method": "setLamp",
+                "params": true
+              },
+              {
+                "label": "LED OFF",
+                "method": "setLamp",
+                "params": false
+              },
+              {
+                "label": "DOOR OPEN",
+                "method": "setDoor",
+                "params": true
+              },
+              {
+                "label": "DOOR CLOSE",
+                "method": "setDoor",
+                "params": false
+              }
+            ]
+          },
+          "targetDeviceAliasIds": [
+            "80ef0f9d-8edb-43d5-95f1-af0fbc809100"
+          ]
+        }
       }
     },
     "states": {
@@ -738,13 +788,13 @@
                 "sizeY": 2
               },
               "80ef0f9d-8edb-43d5-95f1-af0fbc809109": {
-                "row": 15,
+                "row": 20,
                 "col": 0,
                 "sizeX": 12,
                 "sizeY": 6
               },
               "80ef0f9d-8edb-43d5-95f1-af0fbc809110": {
-                "row": 15,
+                "row": 20,
                 "col": 12,
                 "sizeX": 12,
                 "sizeY": 6
@@ -756,22 +806,28 @@
                 "sizeY": 4
               },
               "80ef0f9d-8edb-43d5-95f1-af0fbc809112": {
-                "row": 10,
+                "row": 15,
                 "col": 0,
                 "sizeX": 24,
                 "sizeY": 5
               },
               "80ef0f9d-8edb-43d5-95f1-af0fbc809113": {
-                "row": 21,
+                "row": 26,
                 "col": 0,
                 "sizeX": 12,
                 "sizeY": 6
               },
               "80ef0f9d-8edb-43d5-95f1-af0fbc809114": {
-                "row": 21,
+                "row": 26,
                 "col": 12,
                 "sizeX": 12,
                 "sizeY": 6
+              },
+              "c0de0001-5c1a-4e55-9a11-00000000c0a3": {
+                "row": 10,
+                "col": 0,
+                "sizeX": 24,
+                "sizeY": 5
               }
             },
             "gridSettings": {

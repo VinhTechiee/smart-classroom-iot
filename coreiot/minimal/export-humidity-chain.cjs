@@ -80,9 +80,14 @@ function desiredLedState(now, sample) {
 }
 `;
 
+// CoreIOT device names whose telemetry the chain evaluates (docs/COREIOT_INTEGRATION_CONTRACT.md).
+// classroom-yolobit is Person A's Yolo:Bit S3 build identity; it has no controllable lamp, so only
+// the alarm path can act on it (the LED decision needs a reported Boolean lamp).
+const classroomDevices = ["classroom-01-sim", "classroom-01", "classroom-yolobit"];
+
 const input = node("filter.TbJsFilterNode", "Classroom humidity only", 220, 250, js(`
 return msgType === "POST_TELEMETRY_REQUEST" && !!metadata && !!msg &&
-    (metadata.deviceName === "classroom-01-sim" || metadata.deviceName === "classroom-01") &&
+    ${JSON.stringify(classroomDevices)}.indexOf(metadata.deviceName) >= 0 &&
     msg.deviceId === metadata.deviceName && typeof msg.humidity === "number" &&
     isFinite(msg.humidity) && msg.humidity >= 0 && msg.humidity <= 100;
 `));

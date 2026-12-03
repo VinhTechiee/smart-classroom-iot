@@ -1,0 +1,325 @@
+{
+  "endpoints": {
+    "GET /api/v1/{deviceToken}/attributes": {
+      "clientKeys": {
+        "in": "query",
+        "required": true
+      },
+      "deviceToken": {
+        "in": "path",
+        "required": true
+      },
+      "sharedKeys": {
+        "in": "query",
+        "required": true
+      }
+    },
+    "GET /api/v1/{deviceToken}/firmware": {
+      "chunk": {
+        "in": "query",
+        "required": false
+      },
+      "deviceToken": {
+        "in": "path",
+        "required": true
+      },
+      "size": {
+        "in": "query",
+        "required": false
+      },
+      "title": {
+        "in": "query",
+        "required": true
+      },
+      "version": {
+        "in": "query",
+        "required": true
+      }
+    },
+    "POST /api/dashboard": {
+      "Accept-Encoding": {
+        "in": "header",
+        "required": false
+      },
+      "entityGroupId": {
+        "in": "query",
+        "required": false
+      },
+      "entityGroupIds": {
+        "in": "query",
+        "required": false
+      }
+    },
+    "POST /api/device": {
+      "accessToken": {
+        "in": "query",
+        "required": false
+      },
+      "entityGroupId": {
+        "in": "query",
+        "required": false
+      },
+      "entityGroupIds": {
+        "in": "query",
+        "required": false
+      }
+    },
+    "POST /api/deviceProfile": {},
+    "POST /api/notification/rule": {},
+    "POST /api/notification/target": {},
+    "POST /api/notification/template": {},
+    "POST /api/otaPackage": {},
+    "POST /api/otaPackage/{otaPackageId}": {
+      "checksum": {
+        "in": "query",
+        "required": false
+      },
+      "checksumAlgorithm": {
+        "enum": [
+          "MD5",
+          "SHA256",
+          "SHA384",
+          "SHA512",
+          "CRC32",
+          "MURMUR3_32",
+          "MURMUR3_128"
+        ],
+        "in": "query",
+        "required": true
+      },
+      "otaPackageId": {
+        "in": "path",
+        "required": true
+      }
+    },
+    "POST /api/plugins/telemetry/{entityType}/{entityId}/attributes/{scope}": {
+      "entityId": {
+        "in": "path",
+        "required": true
+      },
+      "entityType": {
+        "in": "path",
+        "required": true
+      },
+      "scope": {
+        "enum": [
+          "SERVER_SCOPE",
+          "SHARED_SCOPE"
+        ],
+        "in": "path",
+        "required": true
+      }
+    },
+    "POST /api/rpc/twoway/{deviceId}": {
+      "deviceId": {
+        "in": "path",
+        "required": true
+      }
+    },
+    "POST /api/ruleChain": {},
+    "POST /api/ruleChain/metadata": {
+      "updateRelated": {
+        "in": "query",
+        "required": false
+      }
+    },
+    "POST /api/v1/{deviceToken}/telemetry": {
+      "deviceToken": {
+        "in": "path",
+        "required": true
+      }
+    },
+    "POST /api/widgetType": {
+      "updateExistingByFqn": {
+        "in": "query",
+        "required": false
+      }
+    }
+  },
+  "platform": "ThingsBoard REST API",
+  "schemas": {
+    "AlarmNotificationRuleTriggerConfig": {
+      "alarmSeverities": [
+        "CRITICAL",
+        "MAJOR",
+        "MINOR",
+        "WARNING",
+        "INDETERMINATE"
+      ],
+      "alarmTypes": null,
+      "clearRule": null,
+      "notifyOn": [
+        "CREATED",
+        "SEVERITY_CHANGED",
+        "ACKNOWLEDGED",
+        "CLEARED"
+      ],
+      "triggerType": [
+        "ENTITY_ACTION",
+        "ALARM",
+        "ALARM_COMMENT",
+        "ALARM_ASSIGNMENT",
+        "DEVICE_ACTIVITY",
+        "RULE_ENGINE_COMPONENT_LIFECYCLE_EVENT",
+        "INTEGRATION_LIFECYCLE_EVENT",
+        "EDGE_CONNECTION",
+        "EDGE_COMMUNICATION_FAILURE",
+        "NEW_PLATFORM_VERSION",
+        "ENTITIES_LIMIT",
+        "API_USAGE_LIMIT",
+        "RATE_LIMITS",
+        "TASK_PROCESSING_FAILURE",
+        "RESOURCES_SHORTAGE"
+      ]
+    },
+    "Dashboard": {
+      "assignedCustomers": null,
+      "configuration": null,
+      "createdTime": null,
+      "customerId": null,
+      "id": null,
+      "image": null,
+      "mobileHide": null,
+      "mobileOrder": null,
+      "name": null,
+      "ownerId": null,
+      "resources": null,
+      "tenantId": null,
+      "title": null,
+      "version": null
+    },
+    "Device": {
+      "additionalInfo": null,
+      "createdTime": null,
+      "customerId": null,
+      "deviceData": null,
+      "deviceProfileId": null,
+      "firmwareId": null,
+      "id": null,
+      "label": null,
+      "name": null,
+      "ownerId": null,
+      "softwareId": null,
+      "tenantId": null,
+      "type": null,
+      "version": null
+    },
+    "DeviceProfile": {
+      "createdTime": null,
+      "default": null,
+      "defaultDashboardId": null,
+      "defaultEdgeRuleChainId": null,
+      "defaultQueueName": null,
+      "defaultRuleChainId": null,
+      "description": null,
+      "firmwareId": null,
+      "id": null,
+      "image": null,
+      "name": null,
+      "profileData": null,
+      "provisionDeviceKey": null,
+      "provisionType": [
+        "DISABLED",
+        "ALLOW_CREATE_NEW_DEVICES",
+        "CHECK_PRE_PROVISIONED_DEVICES",
+        "X509_CERTIFICATE_CHAIN"
+      ],
+      "softwareId": null,
+      "tenantId": null,
+      "transportType": [
+        "DEFAULT",
+        "MQTT",
+        "COAP",
+        "LWM2M",
+        "SNMP"
+      ],
+      "type": [
+        "DEFAULT"
+      ],
+      "version": null
+    },
+    "NotificationRule": {
+      "additionalConfig": null,
+      "createdTime": null,
+      "enabled": null,
+      "id": null,
+      "name": null,
+      "recipientsConfig": null,
+      "templateId": null,
+      "tenantId": null,
+      "triggerConfig": null,
+      "triggerType": [
+        "ENTITY_ACTION",
+        "ALARM",
+        "ALARM_COMMENT",
+        "ALARM_ASSIGNMENT",
+        "DEVICE_ACTIVITY",
+        "RULE_ENGINE_COMPONENT_LIFECYCLE_EVENT",
+        "INTEGRATION_LIFECYCLE_EVENT",
+        "EDGE_CONNECTION",
+        "EDGE_COMMUNICATION_FAILURE",
+        "NEW_PLATFORM_VERSION",
+        "ENTITIES_LIMIT",
+        "API_USAGE_LIMIT",
+        "RATE_LIMITS",
+        "TASK_PROCESSING_FAILURE",
+        "RESOURCES_SHORTAGE"
+      ]
+    },
+    "SaveOtaPackageInfoRequest": {
+      "additionalInfo": null,
+      "checksum": null,
+      "checksumAlgorithm": [
+        "MD5",
+        "SHA256",
+        "SHA384",
+        "SHA512",
+        "CRC32",
+        "MURMUR3_32",
+        "MURMUR3_128"
+      ],
+      "contentType": null,
+      "createdTime": null,
+      "dataSize": null,
+      "deviceProfileId": null,
+      "fileName": null,
+      "hasData": null,
+      "id": null,
+      "name": null,
+      "tag": null,
+      "tenantId": null,
+      "title": null,
+      "type": [
+        "FIRMWARE",
+        "SOFTWARE"
+      ],
+      "url": null,
+      "usesUrl": null,
+      "version": null
+    },
+    "WebDeliveryMethodNotificationTemplate": {
+      "additionalConfig": null,
+      "body": null,
+      "enabled": null,
+      "method": null,
+      "subject": null
+    },
+    "WidgetTypeDetails": {
+      "createdTime": null,
+      "deprecated": null,
+      "description": null,
+      "descriptor": null,
+      "fqn": null,
+      "id": null,
+      "image": null,
+      "name": null,
+      "resources": null,
+      "scada": null,
+      "tags": null,
+      "tenantId": null,
+      "version": null
+    }
+  },
+  "source": "CoreIOT public OpenAPI (https://app.coreiot.io/v3/api-docs)",
+  "version": "4.2.0PE"
+}

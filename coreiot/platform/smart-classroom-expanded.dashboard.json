@@ -26,7 +26,7 @@
               "dataKeys": [
                 {
                   "name": "temperature",
-                  "label": "Temperature (\u00b0C)",
+                  "label": "Temperature (°C)",
                   "type": "timeseries",
                   "color": "#ad442c",
                   "settings": {}
@@ -180,7 +180,7 @@
         "sizeX": 12,
         "sizeY": 4,
         "config": {
-          "title": "Firmware (last reported)",
+          "title": "Firmware and connection (last reported)",
           "showTitle": true,
           "backgroundColor": "#ffffff",
           "color": "#26354a",
@@ -199,6 +199,15 @@
                   "type": "timeseries",
                   "color": "#236c94",
                   "settings": {}
+                },
+                {
+                  "name": "active",
+                  "label": "CoreIOT activity",
+                  "type": "attribute",
+                  "color": "#526884",
+                  "settings": {},
+                  "usePostProcessing": true,
+                  "postFuncBody": "if (value === true || value === \"true\") return \"Active\";\nif (value === false || value === \"false\") return \"Inactive\";\nreturn \"Unknown\";"
                 }
               ]
             }
@@ -360,7 +369,7 @@
         "id": "03d2fa5e-40db-5825-82b8-854fa78ea82d",
         "typeFullFqn": "system.time_series_chart",
         "type": "timeseries",
-        "row": 17,
+        "row": 22,
         "col": 0,
         "sizeX": 12,
         "sizeY": 7,
@@ -407,7 +416,7 @@
         "id": "f8042ed5-9595-5eb6-b78d-7f8cfc3554a7",
         "typeFullFqn": "system.time_series_chart",
         "type": "timeseries",
-        "row": 17,
+        "row": 22,
         "col": 12,
         "sizeX": 12,
         "sizeY": 7,
@@ -454,7 +463,7 @@
         "id": "0148b948-9628-5f37-8cda-f2964b74d654",
         "typeFullFqn": "system.alarm_widgets.alarms_table",
         "type": "alarm",
-        "row": 24,
+        "row": 29,
         "col": 0,
         "sizeX": 24,
         "sizeY": 6,
@@ -549,7 +558,7 @@
         "id": "cd54dad8-3f36-567a-b0dd-00115f66ee39",
         "typeFullFqn": "system.time_series_chart",
         "type": "timeseries",
-        "row": 10,
+        "row": 15,
         "col": 0,
         "sizeX": 12,
         "sizeY": 7,
@@ -569,7 +578,7 @@
               "dataKeys": [
                 {
                   "name": "temperature",
-                  "label": "Temperature (\u00b0C)",
+                  "label": "Temperature (°C)",
                   "type": "timeseries",
                   "color": "#ad442c",
                   "settings": {}
@@ -586,7 +595,7 @@
               "default": {
                 "id": "default",
                 "decimals": 1,
-                "units": "\u00b0C"
+                "units": "°C"
               }
             }
           }
@@ -596,7 +605,7 @@
         "id": "80454c2b-33bb-519f-83a6-9d8688061300",
         "typeFullFqn": "system.time_series_chart",
         "type": "timeseries",
-        "row": 10,
+        "row": 15,
         "col": 12,
         "sizeX": 12,
         "sizeY": 7,
@@ -637,6 +646,104 @@
               }
             }
           }
+        }
+      },
+      "c0de0001-5c1a-4e55-9a11-00000000c0a1": {
+        "id": "c0de0001-5c1a-4e55-9a11-00000000c0a1",
+        "typeFullFqn": "tenant.smart_classroom_command_control",
+        "type": "rpc",
+        "row": 10,
+        "col": 0,
+        "sizeX": 24,
+        "sizeY": 5,
+        "config": {
+          "title": "Remote control (ACK-confirmed)",
+          "showTitle": true,
+          "backgroundColor": "#ffffff",
+          "color": "#26354a",
+          "padding": "8px",
+          "dropShadow": true,
+          "enableFullscreen": false,
+          "targetDevice": {
+            "type": "entity",
+            "entityAliasId": "80ef0f9d-8edb-43d5-95f1-af0fbc809100"
+          },
+          "settings": {
+            "requestTimeout": 10000,
+            "commands": [
+              {
+                "label": "LED ON",
+                "method": "setLamp",
+                "params": true
+              },
+              {
+                "label": "LED OFF",
+                "method": "setLamp",
+                "params": false
+              },
+              {
+                "label": "DOOR OPEN",
+                "method": "setDoor",
+                "params": true
+              },
+              {
+                "label": "DOOR CLOSE",
+                "method": "setDoor",
+                "params": false
+              }
+            ]
+          }
+        }
+      },
+      "c0de0001-5c1a-4e55-9a11-00000000c0a2": {
+        "id": "c0de0001-5c1a-4e55-9a11-00000000c0a2",
+        "typeFullFqn": "system.cards.timeseries_table",
+        "type": "timeseries",
+        "row": 35,
+        "col": 0,
+        "sizeX": 24,
+        "sizeY": 5,
+        "config": {
+          "title": "Gateway AI events",
+          "showTitle": true,
+          "backgroundColor": "#ffffff",
+          "color": "#26354a",
+          "padding": "8px",
+          "dropShadow": true,
+          "enableFullscreen": true,
+          "actions": {},
+          "datasources": [
+            {
+              "type": "entity",
+              "entityAliasId": "80ef0f9d-8edb-43d5-95f1-af0fbc809100",
+              "dataKeys": [
+                {
+                  "name": "aiEvent",
+                  "label": "Event",
+                  "type": "timeseries",
+                  "color": "#526884",
+                  "settings": {}
+                },
+                {
+                  "name": "aiModel",
+                  "label": "Model",
+                  "type": "timeseries",
+                  "color": "#6b7f92",
+                  "settings": {}
+                }
+              ]
+            }
+          ],
+          "useDashboardTimewindow": true,
+          "showLegend": false,
+          "settings": {
+            "showTimestamp": true,
+            "displayPagination": true,
+            "defaultPageSize": 5,
+            "enableSearch": false,
+            "enableSelectColumnDisplay": false
+          },
+          "noDataDisplayMessage": "No gateway AI events in this time window"
         }
       }
     },
@@ -696,34 +803,46 @@
                 "sizeY": 2
               },
               "03d2fa5e-40db-5825-82b8-854fa78ea82d": {
-                "row": 17,
+                "row": 22,
                 "col": 0,
                 "sizeX": 12,
                 "sizeY": 7
               },
               "f8042ed5-9595-5eb6-b78d-7f8cfc3554a7": {
-                "row": 17,
+                "row": 22,
                 "col": 12,
                 "sizeX": 12,
                 "sizeY": 7
               },
               "0148b948-9628-5f37-8cda-f2964b74d654": {
-                "row": 24,
+                "row": 29,
                 "col": 0,
                 "sizeX": 24,
                 "sizeY": 6
               },
               "cd54dad8-3f36-567a-b0dd-00115f66ee39": {
-                "row": 10,
+                "row": 15,
                 "col": 0,
                 "sizeX": 12,
                 "sizeY": 7
               },
               "80454c2b-33bb-519f-83a6-9d8688061300": {
-                "row": 10,
+                "row": 15,
                 "col": 12,
                 "sizeX": 12,
                 "sizeY": 7
+              },
+              "c0de0001-5c1a-4e55-9a11-00000000c0a1": {
+                "row": 10,
+                "col": 0,
+                "sizeX": 24,
+                "sizeY": 5
+              },
+              "c0de0001-5c1a-4e55-9a11-00000000c0a2": {
+                "row": 35,
+                "col": 0,
+                "sizeX": 24,
+                "sizeY": 5
               }
             },
             "gridSettings": {

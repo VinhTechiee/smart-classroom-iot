@@ -258,7 +258,7 @@
         "id": "80ef0f9d-8edb-43d5-95f1-af0fbc809110",
         "typeFullFqn": "system.time_series_chart",
         "type": "timeseries",
-        "row": 10,
+        "row": 15,
         "col": 0,
         "sizeX": 24,
         "sizeY": 7,
@@ -305,7 +305,7 @@
         "id": "80ef0f9d-8edb-43d5-95f1-af0fbc809116",
         "typeFullFqn": "system.time_series_chart",
         "type": "timeseries",
-        "row": 17,
+        "row": 22,
         "col": 0,
         "sizeX": 12,
         "sizeY": 6,
@@ -370,7 +370,7 @@
         "id": "80ef0f9d-8edb-43d5-95f1-af0fbc809117",
         "typeFullFqn": "system.alarm_widgets.alarms_table",
         "type": "alarm",
-        "row": 17,
+        "row": 22,
         "col": 12,
         "sizeX": 12,
         "sizeY": 6,
@@ -465,7 +465,7 @@
         "id": "80ef0f9d-8edb-43d5-95f1-af0fbc809118",
         "typeFullFqn": "system.cards.timeseries_table",
         "type": "timeseries",
-        "row": 23,
+        "row": 28,
         "col": 0,
         "sizeX": 24,
         "sizeY": 5,
@@ -489,6 +489,13 @@
                   "type": "timeseries",
                   "color": "#526884",
                   "settings": {}
+                },
+                {
+                  "name": "aiModel",
+                  "label": "Model",
+                  "type": "timeseries",
+                  "color": "#6b7f92",
+                  "settings": {}
                 }
               ]
             }
@@ -503,6 +510,43 @@
             "enableSelectColumnDisplay": false
           },
           "noDataDisplayMessage": "No gateway AI events in this time window"
+        }
+      },
+      "80ef0f9d-8edb-43d5-95f1-af0fbc809120": {
+        "id": "80ef0f9d-8edb-43d5-95f1-af0fbc809120",
+        "typeFullFqn": "tenant.smart_classroom_command_control",
+        "type": "rpc",
+        "row": 10,
+        "col": 0,
+        "sizeX": 24,
+        "sizeY": 5,
+        "config": {
+          "title": "Remote control (ACK-confirmed)",
+          "showTitle": true,
+          "backgroundColor": "#ffffff",
+          "color": "#26354a",
+          "padding": "8px",
+          "dropShadow": true,
+          "enableFullscreen": false,
+          "targetDevice": {
+            "type": "entity",
+            "entityAliasId": "80ef0f9d-8edb-43d5-95f1-af0fbc809100"
+          },
+          "settings": {
+            "requestTimeout": 10000,
+            "commands": [
+              {
+                "label": "LED ON",
+                "method": "setLamp",
+                "params": true
+              },
+              {
+                "label": "LED OFF",
+                "method": "setLamp",
+                "params": false
+              }
+            ]
+          }
         }
       }
     },
@@ -544,25 +588,31 @@
                 "sizeY": 2
               },
               "80ef0f9d-8edb-43d5-95f1-af0fbc809110": {
-                "row": 10,
+                "row": 15,
                 "col": 0,
                 "sizeX": 24,
                 "sizeY": 7
               },
               "80ef0f9d-8edb-43d5-95f1-af0fbc809116": {
-                "row": 17,
+                "row": 22,
                 "col": 0,
                 "sizeX": 12,
                 "sizeY": 6
               },
               "80ef0f9d-8edb-43d5-95f1-af0fbc809117": {
-                "row": 17,
+                "row": 22,
                 "col": 12,
                 "sizeX": 12,
                 "sizeY": 6
               },
               "80ef0f9d-8edb-43d5-95f1-af0fbc809118": {
-                "row": 23,
+                "row": 28,
+                "col": 0,
+                "sizeX": 24,
+                "sizeY": 5
+              },
+              "80ef0f9d-8edb-43d5-95f1-af0fbc809120": {
+                "row": 10,
                 "col": 0,
                 "sizeX": 24,
                 "sizeY": 5

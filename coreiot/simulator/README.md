@@ -45,6 +45,27 @@ The `mqtt_puback` log event means the broker accepted an MQTT publish. Read `rpc
 
 The gateway keeps up to 64 pending requests and 256 recent results for its active session. Pending duplicates reuse the same command and completed duplicates replay the prior response while cached. The MQTT `DUP` flag alone is insufficient to identify an application duplicate. After cache eviction, a repeating request ID can be treated as new. Use two-way, non-persistent CoreIOT requests and avoid reusing request IDs within a session. An RPC received before SUBACK queues device work until the broker grants the subscription. Disconnect clears request tracking and cancels scheduled simulated commands. Already applied simulated state is reported after reconnect. The new connection starts with an empty publish queue.
 
+## Scenarios, failures and AI events (Person C acceptance)
+
+These options drive the T11–T13 acceptance runs. Every value they produce is synthetic.
+
+| Option | Effect |
+| --- | --- |
+| `--scenario threshold-cycle` | Humidity 70, 79, 80, 85, 77, 75, 72, 80, 83, 75, 70 % RH, one value per periodic sample, then holds the last value. With the 80/75 demo thresholds this opens and clears the alarm twice |
+| `--scenario rising`, `falling`, `fluctuating` | Trend sequences for the AI events table |
+| `--humidity-sequence 70,82,74` [`--loop`] | Custom sequence, optionally repeated |
+| `--fail-ack control_failed` | Every command gets a firmware-style `ok:false` ACK with that error. State unchanged, no new telemetry |
+| `--offline-cycle 30:20` | The board is reachable for 30 s, then unreachable for 20 s: no telemetry, and commands time out with `device_timeout`. The cloud session stays connected, as with a real gateway |
+| `--ai-events` | After six samples, adds `aiEvent` and `aiModel` (Person B's keys). `aiModel` is `simulator-rule (synthetic, not the gateway model)`, so these events cannot be mistaken for B's model |
+
+```powershell
+python -m coreiot.simulator --minimal --env-file coreiot/.env --scenario threshold-cycle --ai-events --interval-ms 15000
+python -m coreiot.simulator --minimal --env-file coreiot/.env --fail-ack control_failed
+python -m coreiot.simulator --minimal --env-file coreiot/.env --offline-cycle 30:20
+```
+
+Command-triggered samples never advance a sequence, so a scenario stays reproducible however many RPCs you send. Tests: `tests/coreiot/test_simulator_scenarios.py`.
+
 ## Test
 
 ```powershell

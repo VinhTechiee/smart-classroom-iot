@@ -1,0 +1,102 @@
+{
+  "generatedBy": "coreiot/tools/build_exports.py",
+  "platform": "ThingsBoard REST API 4.2.0PE",
+  "assets": [
+    {
+      "export": "device-profiles/smart-classroom.device-profile.json",
+      "source": "coreiot/platform/smart-classroom.device-profile.json",
+      "sha256": "624f972189e31ab97531db83f2e5f002006b38306afa44957b0e41449c4eb8c0",
+      "import": "Profiles > Device profiles > + > Import, or POST /api/deviceProfile"
+    },
+    {
+      "export": "device-profiles/smart-classroom-minimal.device-profile.json",
+      "source": "coreiot/minimal/smart-classroom.device-profile.json",
+      "sha256": "346ede10168a617b46a67f5be6be98726954d5ac81074f977958605784619dff",
+      "import": "POST /api/deviceProfile (sandbox profile)"
+    },
+    {
+      "export": "devices/smart-classroom.device.json",
+      "source": "coreiot/platform/smart-classroom.device.json",
+      "sha256": "ee1c11a8273e0f590ec754186d4b6e5cbfa9899149535e059f8f525ed8855498",
+      "import": "POST /api/device after replacing ${deviceProfile.id} and ${deviceName}"
+    },
+    {
+      "export": "devices/smart-classroom-minimal.device.json",
+      "source": "coreiot/minimal/smart-classroom.device.json",
+      "sha256": "dca07ad929d97957df626775d27b17a463b3dc84961b59626d967ce9d07f5913",
+      "import": "POST /api/device after replacing ${deviceProfile.id} and ${deviceName}"
+    },
+    {
+      "export": "widgets/smart-classroom-command-control.widget.json",
+      "source": "coreiot/widgets/smart-classroom-command-control.widget.json",
+      "sha256": "fd3e9358f44a54ce722bb0f93930a33b7ea84afaaf4ecf0518e7e39d96997a76",
+      "import": "Resources > Widgets library > + > Import widget (import BEFORE the dashboards that use it)"
+    },
+    {
+      "export": "dashboards/smart-classroom-humidity.dashboard.json",
+      "source": "coreiot/minimal/smart-classroom-humidity.dashboard.json",
+      "sha256": "e38c56d85fa57d303c9c7e0bf6e43c7d49b6291c3a46f8a401caf2221e75a810",
+      "import": "Dashboards > + > Import dashboard; bind alias Classroom to the device"
+    },
+    {
+      "export": "dashboards/smart-classroom-temp-humidity.dashboard.json",
+      "source": "coreiot/minimal/smart-classroom-temp-humidity.dashboard.json",
+      "sha256": "d8c69247e9cea4e8cb2b0f2a42625033a2ce6d60121de7f6afd6f8ea487c43dc",
+      "import": "Dashboards > + > Import dashboard; bind alias Classroom to the device"
+    },
+    {
+      "export": "dashboards/smart-classroom-physical.dashboard.json",
+      "source": "coreiot/platform/smart-classroom-expanded.dashboard.json",
+      "sha256": "a30d97f0483557e439ae7e2d03fc2e88835fa2dfe9f53f24b5562d08cb815060",
+      "import": "Dashboards > + > Import dashboard; alias resolves classroom-01"
+    },
+    {
+      "export": "dashboards/smart-classroom-sandbox.dashboard.json",
+      "source": "coreiot/platform/smart-classroom.dashboard.json",
+      "sha256": "40b66b81ee6d2c89777cb6b2c1a1ca988fd7c7f1af567ab6cd44304d034e3edc",
+      "import": "Dashboards > + > Import dashboard; bind alias Classroom to the sandbox device"
+    },
+    {
+      "export": "dashboards/smart-classroom-public.dashboard.json",
+      "source": "coreiot/platform/smart-classroom-public.dashboard.json",
+      "sha256": "6c5963cb9e03ff64b0814bbfd74d3754f6f49ba7589fb3016e6938512804d808",
+      "import": "Dashboards > + > Import dashboard; bind only to classroom-public"
+    },
+    {
+      "export": "rulechains/smart-classroom-humidity.rulechain.json",
+      "source": "coreiot/minimal/smart-classroom-humidity.rulechain.json",
+      "sha256": "8e03512366140fc1371b4244c37d11b4bd3e102426c07fb0005a721fa60e0ca8",
+      "import": "Rule chains > + > Import rule chain; attach after Root chain Save Timeseries > Success"
+    },
+    {
+      "export": "attributes/server-attributes.example.json",
+      "source": "coreiot/minimal/server-attributes.example.json",
+      "sha256": "29bc62045e06685027cba8fcaf15a94756bd45645a0ec842c5f2c77e4144924c",
+      "import": "Device > Attributes > Server attributes (typed values), or POST .../attributes/SERVER_SCOPE"
+    },
+    {
+      "export": "notifications/high-humidity.notification-target.json",
+      "source": "coreiot/minimal/high-humidity.notification-target.json",
+      "sha256": "f54d766d381f2ed63855ef45350943e47553070038bb86c7b6f06e40c13fb184",
+      "import": "POST /api/notification/target after replacing ${demoUserId}"
+    },
+    {
+      "export": "notifications/high-humidity.notification-template.json",
+      "source": "coreiot/minimal/high-humidity.notification-template.json",
+      "sha256": "0528696d9373d3661003c7644c86d9d7b7d911143d3d8575dd12501f1a53b183",
+      "import": "POST /api/notification/template"
+    },
+    {
+      "export": "notifications/high-humidity.notification-rule.json",
+      "source": "coreiot/minimal/high-humidity.notification-rule.json",
+      "sha256": "c903381b619a02afd913154b7f60a316b742654dff264190d31065e0f675db88",
+      "import": "POST /api/notification/rule after replacing ${notificationTemplateId} and ${notificationTargetId}; saved disabled"
+    },
+    {
+      "export": "platform/coreiot-api.subset.json",
+      "source": "coreiot/exports/platform/coreiot-api.subset.json",
+      "sha256": "233dd6dd020fe59e634f371d03fa83712ab8c622dab5223b209e45e54d9b3215",
+      "import": "Reference only: CoreIOT 4.2.0PE OpenAPI facts the assets are validated against"
+    }
+  ]
+}

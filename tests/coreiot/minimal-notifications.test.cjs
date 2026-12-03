@@ -6,7 +6,7 @@ const target = require('../../coreiot/minimal/high-humidity.notification-target.
 const template = require('../../coreiot/minimal/high-humidity.notification-template.json');
 const rule = require('../../coreiot/minimal/high-humidity.notification-rule.json');
 
-test('humidity notification rule matches the chain alarm and triggers on creation only', () => {
+test('humidity notification rule matches the chain alarm and triggers on creation and recovery only', () => {
     const create = chain.metadata.nodes.find(node => node.type.endsWith('.TbCreateAlarmNode'));
     const clear = chain.metadata.nodes.find(node => node.type.endsWith('.TbClearAlarmNode'));
     assert.ok(create && clear);
@@ -17,7 +17,7 @@ test('humidity notification rule matches the chain alarm and triggers on creatio
         triggerType: 'ALARM',
         alarmTypes: [create.configuration.alarmType],
         alarmSeverities: [create.configuration.severity],
-        notifyOn: ['CREATED']
+        notifyOn: ['CREATED', 'CLEARED']
     });
 });
 
@@ -41,4 +41,7 @@ test('humidity notification has one immediate Web delivery to one approved tenan
     assert.equal(methods.WEB.enabled, true);
     assert.match(methods.WEB.subject, /\$\{alarmOriginatorName\}/);
     assert.match(methods.WEB.body, /\$\{alarmId\}/);
+    // ${action} renders 'created' or 'cleared', so the recovery notice is distinguishable.
+    assert.match(methods.WEB.subject, /\$\{action\}/);
+    assert.match(methods.WEB.body, /\$\{action\}/);
 });

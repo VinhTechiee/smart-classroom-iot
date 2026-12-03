@@ -1,5 +1,5 @@
 {
-  "name": "Smart Classroom - High Humidity Created",
+  "name": "Smart Classroom - High Humidity Alarm",
   "enabled": false,
   "templateId": {
     "entityType": "NOTIFICATION_TEMPLATE",
@@ -8,17 +8,26 @@
   "triggerType": "ALARM",
   "triggerConfig": {
     "triggerType": "ALARM",
-    "alarmTypes": ["Classroom High Humidity"],
-    "alarmSeverities": ["MAJOR"],
-    "notifyOn": ["CREATED"]
+    "alarmTypes": [
+      "Classroom High Humidity"
+    ],
+    "alarmSeverities": [
+      "MAJOR"
+    ],
+    "notifyOn": [
+      "CREATED",
+      "CLEARED"
+    ]
   },
   "recipientsConfig": {
     "triggerType": "ALARM",
     "escalationTable": {
-      "0": ["${notificationTargetId}"]
+      "0": [
+        "${notificationTargetId}"
+      ]
     }
   },
   "additionalConfig": {
-    "description": "Send one Web notification to the demo recipient when a major classroom humidity alarm opens."
+    "description": "One Web notification when the major classroom humidity alarm opens and one when it clears (recovery). Repeated high readings update the same alarm and send nothing."
   }
 }

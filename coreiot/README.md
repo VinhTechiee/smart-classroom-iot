@@ -2,6 +2,8 @@
 
 CoreIOT displays classroom telemetry, sends two-way actuator commands, evaluates automation and alarms, and manages firmware releases. The PC gateway represents the classroom in CoreIOT. The hardware and local MQTT interface are defined in [the team protocol](../shared/PROTOCOL.md).
 
+For the importable asset set and import order, see [exports/README.md](exports/README.md). For the demo, follow [docs/PERSON_C_DEMO_RUNBOOK.md](../docs/PERSON_C_DEMO_RUNBOOK.md). The firmware/gateway/CoreIOT interface as implemented is in [docs/COREIOT_INTEGRATION_CONTRACT.md](../docs/COREIOT_INTEGRATION_CONTRACT.md).
+
 Start with the [platform deployment guide](docs/PLATFORM_DEPLOYMENT.md) for the current Yolo UNO, humidity sensor and PC gateway. It includes the dashboard imports, detached automation, notification and OTA workflows, and acceptance tests. The [minimal asset index](minimal/README.md) lists the files used in those steps.
 
 ## Install and run the Python simulator
@@ -54,4 +56,7 @@ Run the Python tests and the JavaScript RuleChain and asset tests from the repos
 ```powershell
 & .venv/coreiot/Scripts/python.exe -m unittest discover -s tests/coreiot -p 'test_*.py' -v
 node --test tests/coreiot/*.test.cjs tests/coreiot/*.test.js
+python coreiot/tools/build_exports.py --check
 ```
+
+Tools: `coreiot/tools/ota_package.py` validates an OTA image before upload. `build_exports.py` assembles `exports/` and scans it for secrets. `api_subset.py` refreshes the platform schema snapshot. `rulechain-mermaid.cjs` draws the RuleChain. The ACK-confirmed RPC widget source is in `coreiot/widgets/command-control/`; rebuild it with `node coreiot/widgets/build-command-control.cjs coreiot/widgets/smart-classroom-command-control.widget.json`.

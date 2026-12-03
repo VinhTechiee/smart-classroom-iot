@@ -1,0 +1,22 @@
+{
+  "name": "Smart Classroom - High Humidity",
+  "notificationType": "ALARM",
+  "configuration": {
+    "deliveryMethodsTemplates": {
+      "WEB": {
+        "method": "WEB",
+        "enabled": true,
+        "subject": "Humidity alarm ${action}: ${alarmOriginatorName}",
+        "body": "${alarmType} was ${action} for ${alarmOriginatorName} (severity ${alarmSeverity}, status ${alarmStatus}). Alarm ${alarmId}. Check the latest relative humidity on the Smart Classroom dashboard.",
+        "additionalConfig": {
+          "icon": {
+            "enabled": false
+          },
+          "actionButtonConfig": {
+            "enabled": false
+          }
+        }
+      }
+    }
+  }
+}
