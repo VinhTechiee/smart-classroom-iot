@@ -16,9 +16,9 @@ static Adafruit_NeoPixel lampPixels(
     LAMP_PIN,
     NEO_GRB + NEO_KHZ800
 );
-static Adafruit_NeoPixel onboardPixels(
-    LED_COUNT,
-    NEO_PIN,
+static Adafruit_NeoPixel warningPixels(
+    WARNING_RGB_COUNT,
+    WARNING_RGB_PIN,
     NEO_GRB + NEO_KHZ800
 );
 
@@ -51,17 +51,23 @@ bool Actuators::begin() {
         lampPixels.show();
     }
 
-    // Onboard RGB
-    if (HAS_ONBOARD_RGB) {
-        if (!onboardPixels.begin()) {
+#if defined(SMART_CLASSROOM_YOLOBIT_S3)
+    // Clear colors retained by the built-in matrix across a firmware reset.
+    Adafruit_NeoPixel builtinMatrix(BUILTIN_MATRIX_LED_COUNT, BUILTIN_MATRIX_PIN, NEO_GRB + NEO_KHZ800);
+    if (builtinMatrix.begin()) {
+        builtinMatrix.clear();
+        builtinMatrix.show();
+    }
+#endif
+
+    if (HAS_WARNING_RGB) {
+        if (!warningPixels.begin()) {
             return false;
         }
 
-        onboardPixels.setBrightness(
-    LED_COUNT > 1 ? 15 : 50
-);
-        onboardPixels.clear();
-        onboardPixels.show();
+        warningPixels.setBrightness(WARNING_RGB_COUNT > 1 ? 15 : 50);
+        warningPixels.clear();
+        warningPixels.show();
     }
 
     // Onboard LED
@@ -223,6 +229,12 @@ void Actuators::updateLCD(const ClassroomData& data) {
                 !fresh || !sensors.motionValid ? "N/A" : sensors.motion ? "YES" : "NO");
             break;
         case 2:
+#if defined(SMART_CLASSROOM_ULTRASONIC_DIAGNOSTICS)
+            if (!fresh) {
+                Serial.printf("[Ultrasonic] LCD distanceValid=0 reason=stale age_ms=%lu\n",
+                    now - sensors.sampledAtMs);
+            }
+#endif
             if (fresh && sensors.distanceValid) {
                 snprintf(first, sizeof(first), "Dist: %.1f cm", sensors.distance);
             } else {
@@ -246,7 +258,7 @@ void Actuators::updateLCD(const ClassroomData& data) {
 
 void Actuators::updateWarningLED(const ClassroomData& data) {
 
-    if (!HAS_ONBOARD_RGB || MOCK_MODE) {
+    if (!HAS_WARNING_RGB || MOCK_MODE) {
         return;
     }
 
@@ -256,7 +268,7 @@ void Actuators::updateWarningLED(const ClassroomData& data) {
         millis() - data.sensors.sampledAtMs > SENSOR_STALE_MS) {
 
         // Blue: sensor data unavailable
-        color = onboardPixels.Color(0, 0, 255);
+        color = warningPixels.Color(0, 0, 255);
     }
     else if (
         data.sensors.temperature >= TEMP_DANGER ||
@@ -264,7 +276,7 @@ void Actuators::updateWarningLED(const ClassroomData& data) {
     ) {
 
         // Red: danger
-        color = onboardPixels.Color(255, 0, 0);
+        color = warningPixels.Color(255, 0, 0);
     }
     else if (
         data.sensors.temperature >= TEMP_WARNING ||
@@ -272,20 +284,20 @@ void Actuators::updateWarningLED(const ClassroomData& data) {
     ) {
 
         // Yellow: warning
-        color = onboardPixels.Color(255, 255, 0);
+        color = warningPixels.Color(255, 255, 0);
     }
     else {
 
         // Green: normal
-        color = onboardPixels.Color(0, 255, 0);
+        color = warningPixels.Color(0, 255, 0);
     }
 
-    for (int i = 0; i < LED_COUNT; i++) {
+    for (int i = 0; i < WARNING_RGB_COUNT; i++) {
 
-        onboardPixels.setPixelColor(i, color);
+        warningPixels.setPixelColor(i, color);
     }
 
-    onboardPixels.show();
+    warningPixels.show();
 }
 
 

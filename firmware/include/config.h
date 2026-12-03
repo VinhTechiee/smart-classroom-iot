@@ -80,12 +80,16 @@ constexpr bool MOCK_SERIAL_LOG = true;
 #if defined(SMART_CLASSROOM_YOLOBIT)
 
 constexpr bool HAS_DHT20 = true;
-constexpr bool HAS_ONBOARD_RGB = true;
+constexpr bool HAS_WARNING_RGB = true;
 constexpr bool HAS_ONBOARD_LED = false;
 
 constexpr bool HAS_EXTERNAL_LAMP = false;
 constexpr bool HAS_LIGHT_SENSOR = true;
+#if defined(SMART_CLASSROOM_YOLOBIT_S3)
+constexpr bool HAS_PIR = true;
+#else
 constexpr bool HAS_PIR = false;
+#endif
 constexpr bool HAS_ULTRASONIC = true;
 constexpr bool HAS_IR = false;
 
@@ -96,7 +100,7 @@ constexpr bool DOOR_AUTO_AT_BOOT = false;
 #else
 
 constexpr bool HAS_DHT20 = true;
-constexpr bool HAS_ONBOARD_RGB = true;
+constexpr bool HAS_WARNING_RGB = true;
 constexpr bool HAS_ONBOARD_LED = true;
 
 constexpr bool HAS_EXTERNAL_LAMP = false;
@@ -117,13 +121,31 @@ constexpr bool DOOR_AUTO_AT_BOOT = true;
 
 // 2. HARDWARE PIN CONFIGURATION
 
-#if defined(SMART_CLASSROOM_YOLOBIT)
+#if defined(SMART_CLASSROOM_YOLOBIT_S3)
+
+constexpr int LED_PIN = -1;
+constexpr int WARNING_RGB_PIN = 5; // P3 signal in the P3/P6 Grove port
+constexpr int WARNING_RGB_COUNT = 4;
+constexpr int BUILTIN_MATRIX_PIN = 45;
+constexpr int BUILTIN_MATRIX_LED_COUNT = 25;
+
+constexpr int I2C_SDA = 11; // P20
+constexpr int I2C_SCL = 12; // P19
+constexpr int LIGHT_PIN = 4; // P2 (ADC1)
+constexpr int TRIG_PIN = 21; // P14
+constexpr int ECHO_PIN = 10; // P15
+constexpr int PIR_PIN = 2;   // P1
+constexpr int SERVO_PIN = 6; // P4
+constexpr int IR_PIN = -1;
+constexpr int LAMP_PIN = -1;
+
+#elif defined(SMART_CLASSROOM_YOLOBIT)
 
 // Yolo:Bit onboard LED matrix
 
 constexpr int LED_PIN = -1;
-constexpr int NEO_PIN = 4;
-constexpr int LED_COUNT = 25;
+constexpr int WARNING_RGB_PIN = 4;
+constexpr int WARNING_RGB_COUNT = 25;
 
 // I2C: P20 and P19
 
@@ -157,8 +179,8 @@ constexpr int LED_PIN = SMART_CLASSROOM_UNO_LED;
 #ifndef SMART_CLASSROOM_UNO_RGB
 #define SMART_CLASSROOM_UNO_RGB 45
 #endif
-constexpr int NEO_PIN = SMART_CLASSROOM_UNO_RGB;
-constexpr int LED_COUNT = 1;
+constexpr int WARNING_RGB_PIN = SMART_CLASSROOM_UNO_RGB;
+constexpr int WARNING_RGB_COUNT = 1;
 
 // I2C
 
@@ -206,7 +228,7 @@ constexpr bool usableUnoExternalPin(int pin) {
     return (pin >= 1 && pin <= 18 && pin != 3) || pin == 21 ||
         (pin >= 38 && pin <= 42) || pin == 47;
 }
-constexpr int UNO_ACTIVE_PINS[] = {I2C_SDA, I2C_SCL, LIGHT_PIN, PIR_PIN, TRIG_PIN, ECHO_PIN, SERVO_PIN, LED_PIN, NEO_PIN};
+constexpr int UNO_ACTIVE_PINS[] = {I2C_SDA, I2C_SCL, LIGHT_PIN, PIR_PIN, TRIG_PIN, ECHO_PIN, SERVO_PIN, LED_PIN, WARNING_RGB_PIN};
 constexpr bool uniqueUnoPins(unsigned i = 0, unsigned j = 1) {
     return i == 8 || (j == 9 ? uniqueUnoPins(i + 1, i + 2) :
         UNO_ACTIVE_PINS[i] != UNO_ACTIVE_PINS[j] && uniqueUnoPins(i, j + 1));

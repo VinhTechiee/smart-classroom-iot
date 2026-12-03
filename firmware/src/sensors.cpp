@@ -26,6 +26,10 @@ static decode_results results;
 
 
 bool Sensors::begin() {
+#if defined(SMART_CLASSROOM_ULTRASONIC_DIAGNOSTICS)
+    Serial.printf("[Ultrasonic] trig_gpio=%d echo_gpio=%d enabled=%d mock=%d\n",
+        TRIG_PIN, ECHO_PIN, (int)HAS_ULTRASONIC, (int)MOCK_MODE);
+#endif
     if (MOCK_MODE == true) {
         return true;
     }
@@ -175,6 +179,9 @@ bool Sensors::readDistance(float& distance) {
         return true;
     }
     else {
+#if defined(SMART_CLASSROOM_ULTRASONIC_DIAGNOSTICS)
+        const int echoIdle = digitalRead(ECHO_PIN);
+#endif
         digitalWrite(TRIG_PIN, LOW);
         delayMicroseconds(2);
 
@@ -189,14 +196,17 @@ bool Sensors::readDistance(float& distance) {
             ULTRASONIC_TIMEOUT_US
         );
 
-        if (duration == 0) {
-            return false;
-        }
+        const float cm = (duration * 0.0343f) / 2.0f;
+        const bool valid = duration != 0 &&
+            cm >= ULTRASONIC_MIN_CM && cm <= ULTRASONIC_MAX_CM;
 
-        float cm = (duration * 0.0343f) / 2.0f;
+#if defined(SMART_CLASSROOM_ULTRASONIC_DIAGNOSTICS)
+        Serial.printf("[Ultrasonic] echo_idle=%d pulse_us=%lu cm=%.2f distanceValid=%d reason=%s\n",
+            echoIdle, duration, duration == 0 ? NAN : cm, (int)valid,
+            duration == 0 ? "timeout" : valid ? "ok" : "out_of_range");
+#endif
 
-        if (cm < ULTRASONIC_MIN_CM ||
-            cm > ULTRASONIC_MAX_CM) {
+        if (!valid) {
             return false;
         }
 
