@@ -22,10 +22,11 @@ READINGS = ("temperature", "humidity", "light", "motion", "distance", "lamp", "d
 class LocalDashboard:
     """Keep the most recent reported readings and wait for one local ACK at a time."""
 
-    def __init__(self, device_id: str, broker: BrokerSettings):
+    def __init__(self, device_id: str, broker: BrokerSettings, *, clock_offset_ms: int = 0):
         if not device_id.strip() or any(char in device_id for char in "/+#\0"):
             raise ValueError("Device ID must be a single MQTT topic segment")
         self.device_id = device_id
+        self.clock_offset_ms = clock_offset_ms
         self.telemetry_topic = f"classroom/{device_id}/telemetry"
         self.ack_topic = f"classroom/{device_id}/ack"
         self.command_topic = f"classroom/{device_id}/cmd"
@@ -84,7 +85,7 @@ class LocalDashboard:
         self.ack_deadline = monotonic() + ACK_TIMEOUT
         self.ack = None
         try:
-            if not self.mqtt.publish(with_command_deadline(command)):
+            if not self.mqtt.publish(with_command_deadline(command, clock_offset_ms=self.clock_offset_ms)):
                 return HTTPStatus.SERVICE_UNAVAILABLE, failure(command_id, "local_broker_unavailable")
 
             while self.mqtt.ready and self.ack is None and monotonic() < self.ack_deadline:
@@ -174,7 +175,10 @@ def main() -> int:
     try:
         values = read_environment(args.env_file)
         device_id = args.device_id or values.get("GATEWAY_COREIOT_DEVICE_ID") or "classroom-01"
-        dashboard = LocalDashboard(device_id, local_broker_settings(values))
+        dashboard = LocalDashboard(
+            device_id, local_broker_settings(values),
+            clock_offset_ms=int(values.get("GATEWAY_COMMAND_CLOCK_OFFSET_MS", "0")),
+        )
         with DashboardServer(args.port, dashboard) as server:
             print(f"Dashboard: http://127.0.0.1:{server.server_port}", flush=True)
             try:

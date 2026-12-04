@@ -19,6 +19,7 @@ LOCAL = f"classroom/{DEVICE}/"
 RPC_REQUEST = "v1/devices/me/rpc/request/"
 RPC_RESPONSE = "v1/devices/me/rpc/response/"
 CLOUD_TELEMETRY = "v1/devices/me/telemetry"
+BOARD_CLOCK_OFFSET_MS = -2600
 
 
 class GatewayLoopbackTests(unittest.TestCase):
@@ -75,7 +76,14 @@ class GatewayLoopbackTests(unittest.TestCase):
         send_packet(connection, 0x40, remaining[:2])
         return topic.decode(), json.loads(remaining[2:])
 
-    def start_gateway(self, device=DEVICE):
+    def assert_command_deadline(self, command, clock_offset_ms):
+        board_now = time_ns() // 1_000_000 + clock_offset_ms
+        expires_at = command["expiresAt"]
+        self.assertIs(type(expires_at), int)
+        self.assertGreater(expires_at, board_now)
+        self.assertLessEqual(expires_at, board_now + 3500)
+
+    def start_gateway(self, device=DEVICE, *, clock_offset_ms=0):
         local = self.broker()
         self.local_listener = local
         cloud = self.broker()
@@ -84,7 +92,7 @@ class GatewayLoopbackTests(unittest.TestCase):
             COREIOT_MQTT_URL=f"mqtt://127.0.0.1:{cloud.getsockname()[1]}",
             GATEWAY_COREIOT_DEVICE_TOKEN="gateway-test-token", COREIOT_DEVICE_TOKEN="simulator-only-token",
             COREIOT_MQTT_CA_FILE="", GATEWAY_MQTT_HOST="127.0.0.1", GATEWAY_MQTT_PORT=str(local.getsockname()[1]),
-            GATEWAY_MQTT_USERNAME="", GATEWAY_MQTT_PASSWORD="",
+            GATEWAY_MQTT_USERNAME="", GATEWAY_MQTT_PASSWORD="", GATEWAY_COMMAND_CLOCK_OFFSET_MS=str(clock_offset_ms),
         )
         local_prefix = f"classroom/{device}/"
         local_peer, _ = self.connect(local, (local_prefix + "telemetry", local_prefix + "ack"))
@@ -92,7 +100,7 @@ class GatewayLoopbackTests(unittest.TestCase):
         return local_peer, cloud_peer, cloud, client_id
 
     def test_minimal_telemetry_led_round_trip_and_timeout(self):
-        local, cloud, _, _ = self.start_gateway()
+        local, cloud, _, _ = self.start_gateway(clock_offset_ms=BOARD_CLOCK_OFFSET_MS)
         sample = {"deviceId": DEVICE, "humidity": 65, "lamp": False, "fwVersion": "1.0.0", "ts": None}
         earliest_ms = time_ns() // 1_000_000
         self.publish(local, LOCAL + "telemetry", sample)
@@ -107,9 +115,8 @@ class GatewayLoopbackTests(unittest.TestCase):
             self.publish(cloud, RPC_REQUEST + request, rpc)
             topic, command = self.receive(local)
             self.assertEqual(topic, LOCAL + "cmd")
-            expires = command.pop("expiresAt")
-            self.assertGreater(expires, time_ns() // 1_000_000)
-            self.assertLessEqual(expires, time_ns() // 1_000_000 + 3500)
+            self.assert_command_deadline(command, BOARD_CLOCK_OFFSET_MS)
+            command.pop("expiresAt")
             self.assertEqual(command, {"id": command["id"], "method": "setLamp", "value": state, "source": "coreiot"})
             self.publish(cloud, RPC_REQUEST + request, rpc)
             ack = {"id": command["id"], "ok": True, "actualState": state, "ts": None}
@@ -255,6 +262,7 @@ class GatewayLoopbackTests(unittest.TestCase):
         process = self.launch(
             ["-m", "gateway.web", "--port", "0", "--device-id", DEVICE], GATEWAY_MQTT_HOST="127.0.0.1",
             GATEWAY_MQTT_PORT=str(broker.getsockname()[1]), GATEWAY_MQTT_USERNAME="", GATEWAY_MQTT_PASSWORD="",
+            GATEWAY_COMMAND_CLOCK_OFFSET_MS=str(BOARD_CLOCK_OFFSET_MS),
         )
         startup = process.stdout.readline().strip()
         self.assertTrue(startup.startswith("Dashboard: http://127.0.0.1:"), startup)
@@ -298,7 +306,8 @@ class GatewayLoopbackTests(unittest.TestCase):
             result = executor.submit(request, "/led", True)
             topic, command = self.receive(peer)
             self.assertEqual(topic, LOCAL + "cmd")
-            self.assertGreater(command.pop("expiresAt"), time_ns() // 1_000_000)
+            self.assert_command_deadline(command, BOARD_CLOCK_OFFSET_MS)
+            command.pop("expiresAt")
             self.assertEqual(command, {"id": command["id"], "method": "setLamp", "value": True, "source": "gateway"})
             ack = {"id": command["id"], "ok": True, "actualState": True, "ts": None}
             self.publish(peer, LOCAL + "ack", {**ack, "id": "different-command"})
@@ -315,6 +324,7 @@ class GatewayLoopbackTests(unittest.TestCase):
                 result = executor.submit(request, path, True)
                 topic, command = self.receive(peer)
                 self.assertEqual((topic, command["method"], command["value"]), (LOCAL + "cmd", method, True))
+                self.assert_command_deadline(command, BOARD_CLOCK_OFFSET_MS)
                 ack = {"id": command["id"], "ok": True, "actualState": True, "ts": None}
                 self.publish(peer, LOCAL + "ack", ack)
                 self.assertEqual(result.result(timeout=6), (200, ack))

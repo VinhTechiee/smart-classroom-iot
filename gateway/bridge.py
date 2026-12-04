@@ -29,10 +29,10 @@ LOGGER = logging.getLogger(__name__)
 ACK_TIMEOUT = 3.5
 
 
-def with_command_deadline(publication: Publication) -> Publication:
+def with_command_deadline(publication: Publication, *, clock_offset_ms: int = 0) -> Publication:
     return Publication(publication.topic, {
         **publication.body,
-        "expiresAt": time_ns() // 1_000_000 + int(ACK_TIMEOUT * 1000),
+        "expiresAt": time_ns() // 1_000_000 + clock_offset_ms + int(ACK_TIMEOUT * 1000),
     })
 
 
@@ -165,10 +165,14 @@ class MqttLink:
 
 
 class ClassroomGateway:
-    def __init__(self, device_id: str, local: BrokerSettings, cloud: BrokerSettings, *, minimal: bool = False):
+    def __init__(
+        self, device_id: str, local: BrokerSettings, cloud: BrokerSettings, *,
+        minimal: bool = False, clock_offset_ms: int = 0,
+    ):
         self.rpc = RpcBridge(device_id, timeout=ACK_TIMEOUT)
         self.telemetry_topic = f"classroom/{device_id}/telemetry"
         self.minimal = minimal
+        self.clock_offset_ms = clock_offset_ms
         self.methods = ("setLamp",) if minimal else tuple(ACTUATORS)
         self.pending_telemetry = None
         self.local = MqttLink(
@@ -201,7 +205,7 @@ class ClassroomGateway:
             return
         if command.topic != self.rpc.command_topic:
             self.reply(command)
-        elif self.local.publish(with_command_deadline(command)):
+        elif self.local.publish(with_command_deadline(command, clock_offset_ms=self.clock_offset_ms)):
             LOGGER.info("RPC %s -> %s (%s)", message.topic, command.body["method"], command.body["id"])
         else:
             self.reply(self.rpc.reject_command(command.body["id"], "local_broker_unavailable"))
@@ -255,7 +259,10 @@ def main() -> int:
         device_id = args.device_id or values.get("GATEWAY_COREIOT_DEVICE_ID") or "classroom-01"
         if device_id == "classroom-ota-virtual":
             raise ValueError("The virtual OTA device is reserved for HTTPS delivery verification")
-        ClassroomGateway(device_id, local, cloud, minimal=args.minimal).run()
+        ClassroomGateway(
+            device_id, local, cloud, minimal=args.minimal,
+            clock_offset_ms=int(values.get("GATEWAY_COMMAND_CLOCK_OFFSET_MS", "0")),
+        ).run()
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     except KeyboardInterrupt:
