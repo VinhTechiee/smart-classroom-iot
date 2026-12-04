@@ -42,3 +42,24 @@ python -m gateway.bridge --env-file gateway/.env --ai-model ai/humidity_model.js
 The first prediction follows the sixth accepted reading. Samples less than 2.5 seconds apart are skipped by the model, and a missing humidity reading or a gap over 15 seconds starts a new window. Gateway telemetry still follows the regular MQTT path. The bridge includes `aiEvent` and `aiModel` in the same `v1/devices/me/telemetry` record as the reading. Check both keys in **Latest telemetry** for `classroom-01-sim`. The existing **Gateway AI events** table uses `aiEvent` if its alias points to that device. For a stable demo, run the simulator with `--humidity 65` instead of `--random`.
 
 To verify locally, the [gateway MQTT tests](../tests/gateway/test_gateway.py) send a rising humidity scenario through the bridge and check the resulting `aiEvent` on the simulated cloud broker. Save separate evidence for a signed-in CoreIOT run and for evaluation with real sensor data.
+
+## Additional sensors
+
+Use `--extended` with `--ai-model` to include temperature, light, distance, and PIR readings in the analysis. Read the following keys in **Latest telemetry** on CoreIOT.
+
+| Telemetry key | Values |
+| --- | --- |
+| `aiTemperatureEvent` | `stable`, `rising`, `falling`, `fluctuating` for temperature in °C |
+| `aiLightEvent` | The same trend labels for raw light ADC readings |
+| `aiDistanceEvent` | The same trend labels for distance in cm |
+| `pirActivity` | `no_motion`, `intermittent_motion`, or `continuous_motion` across six PIR samples |
+
+The three numeric sensors reuse the trained humidity model's nearest-centroid classifier. The [sensor analysis](sensors.py) scales their changes before classification. The initial demo scales treat a 1 °C, 100 ADC or 5 cm change as three units in the model. Light trends describe the raw ADC direction. PIR activity summarizes its Boolean readings directly. Each sensor tracks its own six-reading window, so a missing reading resets only that sensor's window.
+
+The evaluation report above measures the original humidity model on synthetic humidity data. Validate the new scales on recordings from the installed sensors before using the labels in automation.
+
+```powershell
+python -m gateway.bridge --env-file gateway/.env.realtime --extended --ai-model ai/humidity_model.json
+```
+
+For a simulated run, start `python gateway/simulator.py --device-id classroom-01-sim --demo` and use the matching simulator broker and token in the bridge's environment file. Its default five-second interval fits the model's sampling window.

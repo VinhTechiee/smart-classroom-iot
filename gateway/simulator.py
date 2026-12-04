@@ -5,14 +5,21 @@ import json
 import math
 import os
 import sys
+from itertools import cycle
 from random import uniform
 from threading import TIMEOUT_MAX, Event, Lock
 
 import paho.mqtt.client as mqtt
 
 
-ACTUATORS = {"setLamp": "lamp", "setFan": "fan", "setDoor": "door"}
+ACTUATORS = {"setLamp": "lamp", "setDoor": "door", "setDoorAuto": "doorAuto"}
 ACK_CACHE_SIZE = 128
+DEMO_SENSOR_SAMPLES = (
+    (320, False, 42.0),
+    (850, True, 12.0),
+    (600, True, 20.0),
+    (420, False, 48.0),
+)
 
 
 def main():
@@ -25,6 +32,7 @@ def main():
     parser.add_argument("--humidity", type=float, default=65.0, help="Synthetic relative humidity in percent")
     parser.add_argument("--temperature", type=float, help="Include a synthetic temperature in Celsius")
     parser.add_argument("--random", action="store_true", help="Generate random humidity (0-100%% RH) and temperature (20-40 C)")
+    parser.add_argument("--demo", action="store_true", help="Vary all sensor readings and simulate the automatic door")
     parser.add_argument("--drop-ack", action="store_true", help="Apply commands but omit the application ACK")
     args = parser.parse_args()
     if not args.device_id.strip() or any(char in args.device_id for char in "/+#\0"):
@@ -33,6 +41,8 @@ def main():
         parser.error("--port must be between 1 and 65535")
     if not 0 < args.interval <= TIMEOUT_MAX:
         parser.error(f"--interval must be greater than zero and at most {TIMEOUT_MAX:g} seconds")
+    if args.demo and args.minimal:
+        parser.error("--demo uses all sensors and cannot be combined with --minimal")
     if not 0 <= args.humidity <= 100:
         parser.error("--humidity must be between 0 and 100 percent RH")
     if args.temperature is not None and not math.isfinite(args.temperature):
@@ -47,17 +57,29 @@ def main():
         "fwVersion": "1.0.0",
     }
     if not args.minimal:
-        sample.update(temperature=28.5, light=320, motion=True, distance=42.0, fan=False, door=False)
+        sample.update(
+            temperature=28.5, light=320, motion=True, distance=42.0,
+            door=False, doorAuto=True, mockMode=True,
+        )
     if args.temperature is not None:
         sample["temperature"] = args.temperature
     sample_lock = Lock()
     failed = Event()
     recent_acks = {}
+    demo_samples = cycle(DEMO_SENSOR_SAMPLES)
 
-    def publish_telemetry(client):
-        if args.random:
+    def publish_telemetry(client, *, new_sample=False):
+        if args.random or (args.demo and new_sample):
             sample["humidity"] = round(uniform(0, 100), 2)
             sample["temperature"] = round(uniform(20, 40), 2)
+        if args.demo and new_sample:
+            light, motion, distance = next(demo_samples)
+            sample.update(light=light, motion=motion, distance=distance)
+            if sample["doorAuto"]:
+                if distance <= 15:
+                    sample["door"] = True
+                elif distance >= 25:
+                    sample["door"] = False
         client.publish(f"{base_topic}/telemetry", json.dumps(sample), qos=1)
 
     def fail(message):
@@ -76,7 +98,7 @@ def main():
             return
         print(f"Simulating {args.device_id}; sending synthetic telemetry every {args.interval:g}s", flush=True)
         with sample_lock:
-            publish_telemetry(client)
+            publish_telemetry(client, new_sample=True)
 
     def on_command(client, userdata, message):
         if message.retain:
@@ -107,6 +129,8 @@ def main():
                 ack["error"] = "invalid_value"
             else:
                 sample[actuator] = value
+                if method == "setDoor":
+                    sample["doorAuto"] = False
                 ack.update(ok=True, actualState=value)
 
             encoded_ack = json.dumps(ack)
@@ -133,7 +157,7 @@ def main():
         while not failed.wait(timeout=args.interval):
             if client.is_connected():
                 with sample_lock:
-                    publish_telemetry(client)
+                    publish_telemetry(client, new_sample=True)
         return 1
     except OSError as error:
         fail(f"Could not reach MQTT broker at {args.host}:{args.port}: {error}")

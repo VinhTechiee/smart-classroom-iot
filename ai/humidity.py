@@ -24,6 +24,11 @@ def valid_humidity(value: object) -> bool:
 def window_features(readings: Sequence[float]) -> tuple[float, float]:
     if len(readings) != WINDOW_SIZE or not all(map(valid_humidity, readings)):
         raise ValueError(f"Expected {WINDOW_SIZE} humidity readings between 0 and 100% RH")
+    return trend_features(readings)
+
+
+def trend_features(readings: Sequence[float]) -> tuple[float, float]:
+    """Measure the direction and size of changes in a complete sensor window."""
     split = WINDOW_SIZE // 2
     mean_change = fmean(readings[split:]) - fmean(readings[:split])
     mean_absolute_step = fmean(abs(next_rh - rh) for rh, next_rh in zip(readings, readings[1:]))
@@ -36,7 +41,9 @@ class HumidityModel:
     centroids: dict[str, tuple[float, ...]]
 
     def predict(self, readings: Sequence[float]) -> str:
-        features = window_features(readings)
+        return self.predict_features(window_features(readings))
+
+    def predict_features(self, features: tuple[float, float]) -> str:
 
         def distance(label: str) -> float:
             return sum(
@@ -84,27 +91,41 @@ class HumidityModel:
         return cls(scales, {label: vector(centroids[label]) for label in LABELS})
 
 
-class HumidityDetector:
-    """Classify recent samples from one device at the classroom's MQTT cadence."""
+class ReadingWindow:
+    """Collect six successive readings from one sensor at the MQTT cadence."""
 
-    def __init__(self, model: HumidityModel):
-        self.model = model
-        self.samples: deque[float] = deque(maxlen=WINDOW_SIZE)
+    def __init__(self, *, keep_latest: bool = False):
+        self.samples: deque[float | bool] = deque(maxlen=WINDOW_SIZE)
         self.last_sample_ms: int | None = None
+        self.keep_latest = keep_latest
 
-    def observe(self, humidity: float | None, timestamp_ms: int) -> str | None:
-        if not valid_humidity(humidity):
+    def observe(self, value: float | bool | None, timestamp_ms: int) -> tuple[float | bool, ...] | None:
+        if value is None:
             self.samples.clear()
             self.last_sample_ms = None
             return None
         if self.last_sample_ms is not None:
             gap = timestamp_ms - self.last_sample_ms
             if gap < MIN_SAMPLE_GAP_MS:
+                if self.keep_latest and len(self.samples) == WINDOW_SIZE:
+                    return tuple(self.samples)
                 return None
             if gap > MAX_SAMPLE_GAP_MS:
                 self.samples.clear()
         self.last_sample_ms = timestamp_ms
-        self.samples.append(humidity)
+        self.samples.append(value)
         if len(self.samples) == WINDOW_SIZE:
-            return self.model.predict(tuple(self.samples))
+            return tuple(self.samples)
         return None
+
+
+class HumidityDetector:
+    """Classify recent humidity samples using the trained model."""
+
+    def __init__(self, model: HumidityModel, *, keep_latest: bool = False):
+        self.model = model
+        self.window = ReadingWindow(keep_latest=keep_latest)
+
+    def observe(self, humidity: float | None, timestamp_ms: int) -> str | None:
+        readings = self.window.observe(humidity if valid_humidity(humidity) else None, timestamp_ms)
+        return self.model.predict(readings) if readings is not None else None

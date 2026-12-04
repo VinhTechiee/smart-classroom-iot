@@ -1,228 +1,409 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Phòng học IoT</title>
+  <title>Smart Classroom · Dashboard</title>
   <style>
     :root {
-      color-scheme: light;
-      --ink: #14263b;
-      --muted: #485c71;
-      --line: #d7e2eb;
-      --surface: #fff;
-      --accent: #086c62;
-      --accent-bg: #e7f6f1;
-      --warning: #80530e;
-      --warning-bg: #fff2d9;
-      font-family: system-ui, sans-serif;
-      color: var(--ink);
-      background: #edf3f8;
+      color-scheme: dark;
+      --page: #101520;
+      --surface: #181f2d;
+      --line: #303a4c;
+      --text: #f2f5fc;
+      --muted: #adbacd;
+      --blue: #9cbbff;
+      --green: #81ebc5;
+      --amber: #ffd18b;
+      --red: #ffb3bb;
+      font: 16px/1.5 system-ui, "Segoe UI", sans-serif;
     }
-
     * { box-sizing: border-box; }
-    body { margin: 0; }
-    main { max-width: 68rem; margin: 0 auto; padding: clamp(1rem, 5vw, 4rem); }
-    h1, h2, p { margin: 0; }
-    h1 { font-size: clamp(2.2rem, 5vw, 3.35rem); line-height: 1.06; letter-spacing: -.045em; }
-    h2 { font-size: 1rem; font-weight: 650; }
-
-    .overview {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 1rem;
-      padding-bottom: 1.5rem;
-      border-bottom: 1px solid var(--line);
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--page); color: var(--text); }
+    main { max-width: 1280px; margin: auto; padding: 36px clamp(16px, 4vw, 54px) 48px; }
+    h1, h2, h3, p, dl, dd { margin: 0; }
+    h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.12; font-weight: 720; letter-spacing: -.035em; }
+    h2 { font-size: 1.2rem; letter-spacing: -.015em; }
+    h3 { font-size: 1rem; }
+    .subtle { color: var(--muted); font-size: .875rem; }
+    .top { display: flex; justify-content: space-between; gap: 16px; align-items: center; flex-wrap: wrap; }
+    .top p { margin-top: 8px; }
+    .connection {
+      display: inline-flex; gap: 9px; align-items: center; padding: 8px 13px; border: 1px solid var(--line);
+      border-radius: 20px; background: var(--surface); font-size: .875rem; font-weight: 650;
     }
-
-    #device { color: var(--muted); margin-top: .7rem; overflow-wrap: anywhere; }
-    #connection {
-      padding: .45rem .75rem;
-      border-radius: .5rem;
-      color: var(--warning);
-      background: var(--warning-bg);
-      font-size: .925rem;
-      font-weight: 600;
+    .connection::before, .event-dot::before {
+      content: ""; width: 8px; aspect-ratio: 1; border-radius: 50%; background: currentColor; flex: 0 0 auto;
     }
-    #connection[data-live="true"] { color: var(--accent); background: var(--accent-bg); }
-
-    .dashboard {
-      display: grid;
-      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-      gap: 1.25rem;
-      margin: 1.5rem 0 1rem;
+    [data-tone="live"] { color: var(--green); }
+    [data-tone="warn"] { color: var(--amber); }
+    [data-tone="error"] { color: var(--red); }
+    .identity {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; margin: 24px 0;
+      padding: 12px 16px; border-block: 1px solid var(--line); background: #131a26;
     }
-
-    .panel { padding: clamp(1rem, 3vw, 1.5rem); border: 1px solid var(--line); border-radius: 1rem; background: var(--surface); }
-    .measurements { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-    .measure + .measure { border-left: 1px solid var(--line); padding-left: 1rem; }
-    .value { display: flex; align-items: baseline; flex-wrap: wrap; gap: .35rem; margin-top: 1.25rem; }
-    .value output { color: var(--ink); font-size: clamp(2.1rem, 4.8vw, 3.25rem); font-weight: 680; letter-spacing: -.05em; line-height: 1; }
-    .value span { color: var(--muted); font-weight: 600; }
-    .led-status { margin-top: .75rem; font-size: 1.45rem; font-weight: 680; }
-    #lamp[data-on="true"] { color: var(--accent); }
-    .controls { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.1rem; }
+    .identity div { display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; }
+    .identity dt { color: var(--muted); font-size: .8rem; }
+    .identity dd { font-weight: 650; overflow-wrap: anywhere; }
+    .identity .mono, .measure, time { font-variant-numeric: tabular-nums; }
+    .identity .mono { font-family: ui-monospace, Consolas, monospace; font-size: .875rem; }
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 12px; }
+    .sensors { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+    .sensor, .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+    .sensor { padding: 14px; min-width: 0; }
+    .sensor dt { color: var(--muted); font-size: .875rem; font-weight: 600; }
+    .sensor dd { margin-top: 13px; min-height: 40px; }
+    .measure { color: var(--text); font-size: clamp(1.4rem, 2.6vw, 2rem); font-weight: 690; letter-spacing: -.04em; overflow-wrap: anywhere; }
+    .unit { margin-left: 4px; color: var(--blue); font-size: .82rem; font-weight: 600; }
+    .motion { font-size: 1.06rem; font-weight: 680; display: inline-block; padding-top: 7px; }
+    .analysis-summary { display: block; margin-top: 4px; color: var(--blue); font-size: .8rem; }
+    .work-area { margin-top: 20px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; align-items: start; }
+    .panel { padding: 16px 18px; min-width: 0; }
+    .control { display: flex; gap: 10px 16px; flex-wrap: wrap; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding: 13px 0; }
+    .actuator-state { color: var(--muted); font-size: .85rem; }
+    .actuator-state [data-tone="live"] { font-weight: 650; }
+    .actions { display: flex; flex-wrap: wrap; gap: 6px; }
     button {
-      border: 1px solid var(--accent);
-      border-radius: .5rem;
-      padding: .6rem .9rem;
-      min-height: 2.75rem;
-      background: var(--accent);
-      color: #fff;
-      font: inherit;
-      font-weight: 640;
-      cursor: pointer;
+      min-height: 40px; padding: 7px 12px; border: 1px solid #556580; border-radius: 8px;
+      background: #242e41; color: var(--text); cursor: pointer; font: inherit; font-size: .875rem; font-weight: 650;
     }
-    button.secondary { background: var(--surface); color: var(--accent); }
-    button:hover:not(:disabled) { filter: brightness(.9); }
-    button:focus-visible { outline: 3px solid #2072ad; outline-offset: 3px; }
-    button:disabled { opacity: .55; cursor: default; }
-    #command-status { margin-top: .75rem; min-height: 1.4rem; }
-    #command-status[data-error="true"] { color: #9b3125; }
-    #command-status, .last-report { color: var(--muted); font-size: .925rem; }
-    .last-report time { color: var(--ink); font-variant-numeric: tabular-nums; }
-
-    @media (max-width: 46rem) { .dashboard { grid-template-columns: 1fr; } }
+    button:hover:not(:disabled) { background: #334768; }
+    button[aria-pressed="true"], button[aria-pressed="true"]:hover:not(:disabled) {
+      background: #a3bfff; border-color: #a3bfff; color: #152245;
+    }
+    button:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+    button:disabled { opacity: .57; cursor: default; }
+    .feedback { padding-top: 8px; color: var(--muted); min-height: 30px; overflow-wrap: anywhere; font-size: .875rem; }
+    .empty { padding-top: 12px; border-top: 1px solid var(--line); }
+    .event-list { list-style: none; padding: 0; margin: 0; max-height: 260px; overflow-y: auto; }
+    .event-list li { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 12px; border-top: 1px solid var(--line); padding: 9px 0; font-size: .875rem; }
+    .event-dot { display: inline-flex; gap: 8px; align-items: center; }
+    .event-dot::before { color: var(--blue); width: 6px; }
+    .event-list time { color: var(--muted); }
+    @media (max-width: 900px) {
+      .sensors { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 690px) {
+      main { padding-top: 25px; }
+      .work-area { grid-template-columns: minmax(0, 1fr); }
+      .sensors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sensor:last-child { grid-column: 1 / -1; }
+    }
   </style>
 </head>
 <body>
   <main>
-    <header class="overview">
+    <header class="top">
       <div>
-        <h1>Phòng học IoT</h1>
-        <p id="device">Thiết bị đang được tải</p>
+        <h1>Smart Classroom</h1>
+        <p class="subtle">Classroom monitoring and control</p>
       </div>
-      <p id="connection" role="status">Đang kết nối</p>
+      <span id="connection" class="connection" data-tone="warn" role="status">Connecting</span>
     </header>
 
-    <div class="dashboard">
-      <section class="panel measurements" aria-label="Số đo cảm biến">
-        <div class="measure">
-          <h2>Độ ẩm</h2>
-          <p class="value"><output id="humidity">—</output><span>% RH</span></p>
+    <dl class="identity" aria-label="Device information">
+      <div><dt>Device</dt><dd id="device-id" class="mono">—</dd></div>
+      <div><dt>Source</dt><dd id="source">—</dd></div>
+      <div><dt>Firmware</dt><dd id="firmware" class="mono">—</dd></div>
+      <div id="mode-info" hidden><dt>Board mode</dt><dd id="firmware-mode">—</dd></div>
+    </dl>
+
+    <section aria-labelledby="sensor-heading">
+      <div class="section-head">
+        <h2 id="sensor-heading">Sensors</h2>
+        <p class="subtle">Last update <time id="last-update">—</time></p>
+      </div>
+      <dl class="sensors">
+        <div class="sensor"><dt>Temperature</dt><dd>
+          <span id="temperature" class="measure">—</span><span class="unit">°C</span>
+          <small id="temperature-analysis" class="analysis-summary" hidden></small>
+        </dd></div>
+        <div class="sensor"><dt>Humidity</dt><dd>
+          <span id="humidity" class="measure">—</span><span class="unit">% RH</span>
+          <small id="humidity-analysis" class="analysis-summary" hidden></small>
+        </dd></div>
+        <div class="sensor"><dt>Light</dt><dd>
+          <span id="light" class="measure">—</span><span class="unit">ADC</span>
+          <small id="light-analysis" class="analysis-summary" hidden></small>
+        </dd></div>
+        <div class="sensor"><dt>Distance</dt><dd>
+          <span id="distance" class="measure">—</span><span class="unit">cm</span>
+          <small id="distance-analysis" class="analysis-summary" hidden></small>
+        </dd></div>
+        <div class="sensor"><dt>PIR motion</dt><dd>
+          <span id="motion" class="motion">No data yet</span>
+          <small id="motion-analysis" class="analysis-summary" hidden></small>
+        </dd></div>
+      </dl>
+    </section>
+
+    <div class="work-area">
+      <section class="panel" aria-labelledby="control-heading">
+        <div class="section-head"><h2 id="control-heading">Controls</h2></div>
+        <div class="control">
+          <div><h3>LED</h3><p id="lamp-state" class="actuator-state">No data yet</p></div>
+          <div class="actions" role="group" aria-label="LED controls">
+            <button type="button" data-field="lamp" data-value="true" aria-pressed="false" disabled>On</button>
+            <button type="button" data-field="lamp" data-value="false" aria-pressed="false" disabled>Off</button>
+          </div>
         </div>
-        <div class="measure">
-          <h2>Nhiệt độ</h2>
-          <p class="value"><output id="temperature">—</output><span>°C</span></p>
+        <div class="control">
+          <div>
+            <h3>Servo door</h3>
+            <p class="actuator-state"><span id="door-state">No data yet</span><span id="door-mode"></span></p>
+          </div>
+          <div class="actions" role="group" aria-label="Servo door controls">
+            <button type="button" data-field="door" data-value="true" aria-pressed="false" disabled>Open</button>
+            <button type="button" data-field="door" data-value="false" aria-pressed="false" disabled>Close</button>
+            <button type="button" data-field="doorAuto" data-value="true" aria-pressed="false" hidden disabled>Auto</button>
+          </div>
         </div>
+        <p id="command-feedback" class="feedback" role="status">Waiting for device data.</p>
       </section>
 
-      <section class="panel" aria-labelledby="led-heading">
-        <h2 id="led-heading">Đèn LED trên bo</h2>
-        <p class="led-status"><output id="lamp">Chưa có trạng thái</output></p>
-        <div class="controls">
-          <button id="turn-on" type="button" disabled>Bật LED</button>
-          <button id="turn-off" class="secondary" type="button" disabled>Tắt LED</button>
+      <section class="panel" aria-labelledby="event-heading">
+        <div class="section-head">
+          <h2 id="event-heading">Event log</h2>
+          <span id="event-count" class="subtle" hidden>Up to 40 recent events</span>
         </div>
-        <p id="command-status" role="status"></p>
+        <p id="event-empty" class="empty subtle">Loading events.</p>
+        <ol id="event-list" class="event-list"></ol>
       </section>
     </div>
-
-    <p class="last-report">Lần nhận dữ liệu gần nhất <time id="received-at">—</time></p>
   </main>
 
   <script>
-    const humidity = document.querySelector("#humidity");
-    const temperature = document.querySelector("#temperature");
-    const lamp = document.querySelector("#lamp");
-    const device = document.querySelector("#device");
-    const connection = document.querySelector("#connection");
-    const receivedAt = document.querySelector("#received-at");
-    const commandStatus = document.querySelector("#command-status");
-    const turnOn = document.querySelector("#turn-on");
-    const turnOff = document.querySelector("#turn-off");
-    const STALE_AFTER_MS = 30_000;
-    let commandPending = false;
-    let canControl = false;
-    let polling = false;
+    const byId = id => document.getElementById(id);
+    const number = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 2 });
+    const dateTime = new Intl.DateTimeFormat("en-GB", {
+      day: "2-digit", month: "2-digit", year: "numeric",
+      hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+    });
+    const sensorFields = ["temperature", "humidity", "light", "distance"];
+    const analysisFields = {
+      temperature: "aiTemperatureEvent", humidity: "aiEvent", light: "aiLightEvent",
+      distance: "aiDistanceEvent", motion: "pirActivity"
+    };
+    const analysisLabels = {
+      stable: "Stable", rising: "Rising", falling: "Falling", fluctuating: "Fluctuating",
+      humidity_rising: "Rising", humidity_falling: "Falling", humidity_fluctuating: "Fluctuating",
+      no_motion: "No motion", intermittent_motion: "Intermittent motion", continuous_motion: "Continuous motion"
+    };
+    const actuators = {
+      lamp: { url: "/led", name: "LED", confirmed: "confirmedLamp", on: "On", off: "Off" },
+      door: { url: "/door", name: "Servo door", confirmed: "confirmedDoor", on: "Open", off: "Closed" },
+      doorAuto: { url: "/door-auto", name: "Door mode", confirmed: "confirmedDoorAuto", on: "Auto", off: "Manual" }
+    };
+    const eventLabels = {
+      motion: ["PIR motion cleared", "PIR motion detected"],
+      lamp: ["LED turned off", "LED turned on"],
+      door: ["Door closed", "Door opened"],
+      doorAuto: ["Door switched to manual mode", "Door switched to auto mode"]
+    };
+    const commandErrors = {
+      local_broker_unavailable: "The MQTT broker is disconnected.",
+      device_telemetry_stale: "Wait for fresh device data, then try again.",
+      device_timeout: "The command timed out. Check the device and its MQTT connection.",
+      device_unavailable: "Waiting for the device to report this control's state.",
+      clock_unsynchronized: "The board clock is out of sync. Check its NTP connection.",
+      invalid_or_expired_deadline: "The board rejected the command deadline. Check the PC and board clocks.",
+      command_expired: "The command expired on the board.",
+      unsupported_method: "This command is unsupported by the current firmware.",
+      mode_change_failed: "The board rejected the door mode change.",
+      ota_in_progress: "The board is updating its firmware.",
+      unexpected_state: "The board returned a different state from the one requested."
+    };
+    const buttons = [...document.querySelectorAll("button[data-field]")];
+    let sample = null;
+    let online = false;
+    let pending = false;
+    let sensorRequest = null;
+    let displayedEvents = null;
 
-    function updateButtons() {
-      turnOn.disabled = commandPending || !canControl;
-      turnOff.disabled = turnOn.disabled;
+    function setText(id, text) {
+      const element = byId(id);
+      if (element.textContent !== text) element.textContent = text;
     }
 
-    function displayReading(value) {
-      return Number.isFinite(value) ? value.toLocaleString("vi-VN", { maximumFractionDigits: 1 }) : "—";
+    function setStatus(text, tone) {
+      setText("connection", text);
+      byId("connection").dataset.tone = tone;
     }
 
-    // Like Lab 4, one GET request refreshes the readings without reloading the page.
-    async function pollSensors() {
-      if (polling) return;
-      polling = true;
-      try {
-        const response = await fetch("/sensors", { cache: "no-store" });
-        if (!response.ok) throw new Error("Sensors unavailable");
-        const data = await response.json();
-        const hasReport = Number.isFinite(data.receivedAt);
-        const fresh = hasReport && Date.now() - data.receivedAt <= STALE_AFTER_MS;
-        const hasLamp = typeof data.lamp === "boolean";
-        device.textContent = data.deviceId;
-        humidity.textContent = displayReading(data.humidity);
-        temperature.textContent = displayReading(data.temperature);
-        lamp.textContent = hasLamp ? (data.lamp ? "Đang bật" : "Đang tắt") : "Chưa có trạng thái";
-        lamp.dataset.on = data.lamp === true;
+    function feedback(text, tone = "") {
+      setText("command-feedback", text);
+      byId("command-feedback").dataset.tone = tone;
+    }
 
-        if (hasReport) {
-          const date = new Date(data.receivedAt);
-          receivedAt.dateTime = date.toISOString();
-          receivedAt.textContent = date.toLocaleTimeString("vi-VN");
-        }
+    function state(field) {
+      const confirmed = sample?.[actuators[field].confirmed];
+      return typeof confirmed === "boolean" ? confirmed : sample?.[field];
+    }
 
-        if (!data.brokerConnected) {
-          connection.textContent = "MQTT mất kết nối";
-        } else if (!hasReport) {
-          connection.textContent = "Đang chờ số đo";
-        } else {
-          connection.textContent = fresh ? "Đang nhận dữ liệu" : "Dữ liệu đã cũ";
-        }
-        connection.dataset.live = data.brokerConnected && fresh;
-        canControl = data.brokerConnected && fresh && hasLamp;
-      } catch {
-        connection.textContent = "Không kết nối được gateway";
-        connection.dataset.live = false;
-        canControl = false;
-      } finally {
-        polling = false;
-        updateButtons();
+    function renderControls() {
+      for (const field of ["lamp", "door"]) {
+        const value = state(field);
+        const actuator = actuators[field];
+        setText(field + "-state", value === true ? actuator.on : value === false ? actuator.off : "No data yet");
+        byId(field + "-state").dataset.tone = value === true ? "live" : "";
+      }
+      const auto = state("doorAuto");
+      setText("door-mode", typeof auto === "boolean" ? " · " + (auto ? "Auto" : "Manual") : "");
+
+      for (const button of buttons) {
+        const field = button.dataset.field;
+        const value = state(field);
+        const available = typeof value === "boolean";
+        const active = available && value === (button.dataset.value === "true");
+        if (field === "doorAuto") button.hidden = !available;
+        button.disabled = pending || !online || sample?.controlsEnabled === false || !available || (field === "doorAuto" && active);
+        button.setAttribute("aria-pressed", String(active));
       }
     }
 
-    async function setLamp(value) {
-      commandPending = true;
-      commandStatus.dataset.error = false;
-      commandStatus.textContent = "Đang chờ thiết bị xác nhận…";
-      updateButtons();
+    function renderEvents(events, coreIot) {
+      const rows = Array.isArray(events) ? events : [];
+      const empty = rows.length === 0;
+      byId("event-count").hidden = empty;
+      byId("event-empty").hidden = !empty;
+      setText("event-empty", coreIot ? "View event history on the local MQTT dashboard." :
+        Array.isArray(events) ? "No events recorded yet." : "Event history is unavailable.");
+      const key = JSON.stringify(rows);
+      if (key === displayedEvents) return;
+      displayedEvents = key;
+      const list = byId("event-list");
+      list.replaceChildren();
+      for (const event of rows) {
+        if (!Object.hasOwn(eventLabels, event.field) || typeof event.state !== "boolean") continue;
+        const item = document.createElement("li");
+        const label = document.createElement("span");
+        label.className = "event-dot";
+        label.textContent = eventLabels[event.field][Number(event.state)];
+        const time = document.createElement("time");
+        time.dateTime = new Date(event.timestamp).toISOString();
+        time.textContent = dateTime.format(event.timestamp);
+        item.append(label, time);
+        list.append(item);
+      }
+    }
+
+    function renderAnalysis(data) {
+      for (const [sensor, field] of Object.entries(analysisFields)) {
+        const key = data[field];
+        const label = Object.hasOwn(analysisLabels, key) ? analysisLabels[key] : null;
+        const summary = byId(sensor + "-analysis");
+        summary.hidden = !label && data.analysisEnabled !== true;
+        const caption = sensor === "motion" ? "Activity" : "AI trend";
+        const status = online && data[sensor] != null ? label ?? "Collecting samples" : "Waiting for data";
+        setText(summary.id, caption + " · " + status);
+      }
+    }
+
+    function renderSample(data) {
+      const first = sample === null;
+      const wasOnline = online;
+      sample = data;
+      const coreIot = data.source === "coreiot";
+      const received = Number.isFinite(data.receivedAt);
+      const connected = coreIot ? data.connected : data.brokerConnected;
+      online = coreIot ? connected && received : data.deviceOnline === true;
+      setText("device-id", data.deviceId ?? "—");
+      setText("source", coreIot ? "CoreIOT · Read-only" : "Local MQTT");
+      setText("firmware", data.fwVersion ?? "—");
+      byId("mode-info").hidden = typeof data.mockMode !== "boolean";
+      setText("firmware-mode", data.mockMode ? "Simulation" : "Hardware");
+
+      for (const field of sensorFields) {
+        setText(field, Number.isFinite(data[field]) ? number.format(data[field]) : "—");
+      }
+      setText("motion", data.motion === true ? "Motion detected" : data.motion === false ? "No motion" : "No data yet");
+      byId("motion").dataset.tone = data.motion === true ? "live" : "";
+      byId("last-update").dateTime = received ? new Date(data.receivedAt).toISOString() : "";
+      setText("last-update", received ? dateTime.format(data.receivedAt) : "—");
+
+      if (!connected) {
+        const authError = ["unauthorized", "forbidden"].includes(data.connectionError);
+        setStatus(coreIot ? (authError ? "CoreIOT access denied" : "CoreIOT unavailable") : "MQTT disconnected", "error");
+      } else if (online) {
+        setStatus(coreIot ? "Loaded from CoreIOT" : "Receiving data", "live");
+      } else {
+        setStatus(received ? "Data is stale" : "Waiting for device", "warn");
+      }
+
+      if (coreIot) {
+        feedback("Open the local MQTT dashboard to control the board.");
+      } else if (first || online !== wasOnline) {
+        feedback(online ? "Ready to send commands." : "Waiting for fresh device data.");
+      }
+      renderControls();
+      renderAnalysis(data);
+      renderEvents(data.events, coreIot);
+    }
+
+    // Read the latest data from GET /sensors.
+    async function refreshSensors() {
+      if (pending || sensorRequest) return;
+
+      const request = fetch("/sensors", { cache: "no-store", signal: AbortSignal.timeout(7000) });
+      sensorRequest = request;
       try {
-        const response = await fetch("/led", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ value }),
+        const response = await request;
+        if (!response.ok) throw new Error();
+        const data = await response.json();
+        if (sensorRequest === request) renderSample(data);
+      } catch {
+        if (sensorRequest === request) {
+          online = false;
+          setStatus("Dashboard disconnected", "error");
+          renderControls();
+          renderAnalysis(sample ?? {});
+        }
+      } finally {
+        if (sensorRequest === request) sensorRequest = null;
+      }
+    }
+
+    // Update the button after the board acknowledges the command.
+    async function sendCommand(button) {
+      if (button.disabled) return;
+      const field = button.dataset.field;
+      const actuator = actuators[field];
+      const value = button.dataset.value === "true";
+      pending = true;
+      // Ignore sensor responses requested before the command.
+      sensorRequest = null;
+      renderControls();
+      feedback("Waiting for the board to confirm…");
+      try {
+        const response = await fetch(actuator.url, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ value }), signal: AbortSignal.timeout(8000)
         });
         const ack = await response.json();
-        if (response.ok && ack.ok) {
-          commandStatus.textContent = "Thiết bị đã xác nhận lệnh.";
-        } else {
-          commandStatus.dataset.error = true;
-          commandStatus.textContent = ack.error === "device_timeout"
-            ? "Hết thời gian chờ xác nhận từ thiết bị."
-            : "Không xác nhận được lệnh LED.";
+        if (!response.ok || ack.ok !== true || ack.actualState !== value) {
+          feedback(commandErrors[ack.error] ?? "The board rejected the command.", "error");
+          return;
         }
-        await pollSensors();
+        sample[actuator.confirmed] = ack.actualState;
+        if (field === "door" && typeof state("doorAuto") === "boolean") {
+          sample.confirmedDoorAuto = false;
+        }
+        feedback(actuator.name + " · " + (value ? actuator.on : actuator.off) + " · Confirmed by board", "live");
       } catch {
-        commandStatus.dataset.error = true;
-        commandStatus.textContent = "Không kết nối được gateway.";
+        feedback("The gateway did not respond.", "error");
       } finally {
-        commandPending = false;
-        updateButtons();
+        pending = false;
+        renderControls();
+        refreshSensors();
       }
     }
 
-    turnOn.addEventListener("click", () => setLamp(true));
-    turnOff.addEventListener("click", () => setLamp(false));
-    pollSensors();
-    setInterval(pollSensors, 3000);
+    for (const button of buttons) {
+      button.addEventListener("click", () => sendCommand(button));
+    }
+    refreshSensors();
+    setInterval(refreshSensors, 1500);
   </script>
 </body>
 </html>

@@ -63,7 +63,7 @@ def json_object(payload: bytes) -> dict:
 
 
 def cloud_telemetry(
-    topic: str, sample: dict, device_id: str, received_ms: int, *, minimal: bool = False,
+    topic: str, sample: dict, device_id: str, received_ms: int, *, minimal: bool = False, allow_missing: bool = False,
 ) -> Publication:
     """Validate the shared sample and use the receipt time for an unsynchronized device."""
     if topic != f"classroom/{device_id}/telemetry" or sample.get("deviceId") != device_id:
@@ -73,20 +73,21 @@ def cloud_telemetry(
     if not valid_timestamp(received_ms):
         raise ValueError("Gateway receipt time must be Unix milliseconds")
     values = {"deviceId": device_id}
+    allow_missing = minimal or allow_missing
     sensor_fields = MINIMAL_SENSOR_FIELDS if minimal else SENSOR_FIELDS
     state_fields = MINIMAL_STATE_FIELDS if minimal else STATE_FIELDS
     for key in sensor_fields:
         value = sample.get(key)
-        if minimal and value is None:
+        if allow_missing and value is None:
             continue
         if not finite_number(value):
             raise ValueError(f"Telemetry {key} must be a finite number")
-        if minimal and key == "humidity" and not 0 <= value <= 100:
+        if allow_missing and key == "humidity" and not 0 <= value <= 100:
             raise ValueError("Telemetry humidity must be between 0 and 100 percent RH")
         values[key] = value
     for key in state_fields:
         value = sample.get(key)
-        if minimal and value is None:
+        if allow_missing and value is None:
             continue
         if type(value) is not bool:
             raise ValueError(f"Telemetry {key} must be a boolean")
