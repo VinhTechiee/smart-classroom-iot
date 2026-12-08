@@ -13,6 +13,11 @@
 #include <atomic>
 #include <cstring>
 
+#if defined(SMART_CLASSROOM_MEASUREMENT)
+#include <esp_system.h>
+static uint64_t commandReceivedAt = 0;
+#endif
+
 // 1. MQTT variables
 
 static WiFiClient wifiClient;
@@ -113,6 +118,14 @@ static bool publishAck(
         ack["error"] = error;
     }
 
+#if defined(SMART_CLASSROOM_MEASUREMENT)
+    if (commandReceivedAt != 0) {
+        ack["commandReceivedAt"] = commandReceivedAt;
+    }
+    if (uint64_t sentAt = epochMillis()) {
+        ack["ackSentAt"] = sentAt;
+    }
+#endif
     bool ok = publishJson(MQTT_TOPIC_ACK, ack);
 
     if (!ok) {
@@ -166,6 +179,9 @@ static void onMessage(
         return;
     }
 
+#if defined(SMART_CLASSROOM_MEASUREMENT)
+    commandReceivedAt = epochMillis();
+#endif
     if (
         length == 0 ||
         length > MAX_JSON_BYTES ||
@@ -514,6 +530,17 @@ bool ClassroomMQTT::publishTelemetry() {
         doc["doorAuto"] = data.actuators.doorAuto;
     }
 
+#if defined(SMART_CLASSROOM_MEASUREMENT)
+    static const uint32_t bootId = esp_random();
+    static uint32_t sequence = 0;
+    char messageId[24];
+    snprintf(messageId, sizeof(messageId), "%08lx-%08lx",
+        static_cast<unsigned long>(bootId), static_cast<unsigned long>(++sequence));
+    doc["messageId"] = messageId;
+    if (uint64_t sentAt = epochMillis()) {
+        doc["ts"] = sentAt;
+    }
+#endif
     return publishJson(
         MQTT_TOPIC_TELEMETRY,
         doc

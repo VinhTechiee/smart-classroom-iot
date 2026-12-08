@@ -1,0 +1,5 @@
+# Override for branches that do not yet contain the gateway AI package ai/.
+# Extract it from origin/main into build/ai-origin-main first (see README, Chapter 4).
+# Paths are relative to this file.
+ai:
+  module_dir: ../build/ai-origin-main

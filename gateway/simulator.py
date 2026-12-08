@@ -14,6 +14,45 @@ ACTUATORS = {"setLamp": "lamp", "setDoor": "door", "setDoorAuto": "doorAuto"}
 ACK_CACHE_SIZE = 128
 
 
+class SimulatedDevice:
+    """State and ACK behavior shared by the CLI and the local benchmark."""
+
+    def __init__(self, device_id, *, minimal=False, humidity=65.0, temperature=None, readings=None):
+        self.sample = {"deviceId": device_id, "ts": None, "humidity": humidity, "lamp": False, "fwVersion": "1.0.0"}
+        if not minimal:
+            self.sample.update(temperature=28.5, light=320, motion=True, distance=42.0, door=False, doorAuto=False)
+        if temperature is not None:
+            self.sample["temperature"] = temperature
+        self.sample.update(readings or {})
+        self.recent_acks = {}
+
+    def handle_command(self, payload):
+        command = json.loads(payload)
+        command_id = command.get("id") if isinstance(command, dict) else None
+        if not isinstance(command_id, str) or not command_id.strip():
+            raise ValueError("command has no valid id")
+        if command_id in self.recent_acks:
+            return self.recent_acks[command_id], False
+
+        method = command.get("method")
+        actuator = ACTUATORS.get(method) if isinstance(method, str) else None
+        value = command.get("value")
+        ack = {"id": command_id, "ok": False, "actualState": None, "ts": None}
+        if actuator not in self.sample:
+            ack["error"] = "unsupported_method"
+        elif not isinstance(value, bool):
+            ack["error"] = "invalid_value"
+        else:
+            self.sample[actuator] = value
+            if actuator == "door":
+                self.sample["doorAuto"] = False
+            ack.update(ok=True, actualState=value)
+        self.recent_acks[command_id] = ack
+        if len(self.recent_acks) > ACK_CACHE_SIZE:
+            del self.recent_acks[next(iter(self.recent_acks))]
+        return ack, ack["ok"]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--host", default="127.0.0.1", help="MQTT broker host")
@@ -39,23 +78,14 @@ def main():
         parser.error("--temperature must be a finite number in Celsius")
 
     base_topic = f"classroom/{args.device_id}"
-    sample = {
-        "deviceId": args.device_id,
-        "ts": None,
-        "humidity": args.humidity,
-        "lamp": False,
-        "fwVersion": "1.0.0",
-    }
-    if not args.minimal:
-        sample.update(temperature=28.5, light=320, motion=True, distance=42.0, door=False, doorAuto=False)
-    if args.temperature is not None:
-        sample["temperature"] = args.temperature
+    device = SimulatedDevice(
+        args.device_id, minimal=args.minimal, humidity=args.humidity, temperature=args.temperature,
+    )
     sample_lock = Lock()
     failed = Event()
-    recent_acks = {}
 
     def publish_telemetry(client):
-        client.publish(f"{base_topic}/telemetry", json.dumps(sample), qos=1)
+        client.publish(f"{base_topic}/telemetry", json.dumps(device.sample), qos=1)
 
     def fail(message):
         print(message, file=sys.stderr, flush=True)
@@ -78,46 +108,19 @@ def main():
     def on_command(client, userdata, message):
         if message.retain:
             return
-        try:
-            command = json.loads(message.payload)
-        except ValueError:
-            print(f"Ignoring invalid JSON on {message.topic}", file=sys.stderr, flush=True)
-            return
-        command_id = command.get("id") if isinstance(command, dict) else None
-        if not isinstance(command_id, str) or not command_id.strip():
-            print("Ignoring command without a valid id", file=sys.stderr, flush=True)
-            return
-
-        if command_id in recent_acks:
-            if not args.drop_ack:
-                client.publish(f"{base_topic}/ack", recent_acks[command_id], qos=1)
-            return
-
-        method = command.get("method")
-        actuator = ACTUATORS.get(method) if isinstance(method, str) else None
-        value = command.get("value")
-        ack = {"id": command_id, "ok": False, "actualState": None, "ts": None}
         with sample_lock:
-            if actuator not in sample:
-                ack["error"] = "unsupported_method"
-            elif not isinstance(value, bool):
-                ack["error"] = "invalid_value"
-            else:
-                sample[actuator] = value
-                if actuator == "door":
-                    sample["doorAuto"] = False
-                ack.update(ok=True, actualState=value)
-
+            try:
+                ack, updated = device.handle_command(message.payload)
+            except ValueError as error:
+                print(f"Ignoring command on {message.topic}: {error}", file=sys.stderr, flush=True)
+                return
             encoded_ack = json.dumps(ack)
-            recent_acks[command_id] = encoded_ack
-            if len(recent_acks) > ACK_CACHE_SIZE:
-                del recent_acks[next(iter(recent_acks))]
             if args.drop_ack:
                 print(f"Suppressed ACK {encoded_ack}", flush=True)
             else:
                 client.publish(f"{base_topic}/ack", encoded_ack, qos=1)
                 print(f"ACK {encoded_ack}", flush=True)
-            if ack["ok"]:
+            if updated:
                 publish_telemetry(client)
 
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)

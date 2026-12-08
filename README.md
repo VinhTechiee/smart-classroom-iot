@@ -139,6 +139,7 @@ smart-classroom-iot/
 ├── coreiot/              # C
 ├── shared/PROTOCOL.md    # Shared interface
 ├── tests/                # Test cases and measurement records
+├── testing/              # Chapter 4 benchmarks, raw evidence and generated report
 ├── docs/DEVELOPMENT.md   # Development plan
 ├── .gitignore
 └── README.md
@@ -183,13 +184,84 @@ Physical integration should begin only after individual module checks pass. Veri
 | Test | Evidence | Owner |
 | --- | --- | --- |
 | Sensor acquisition and device web control | Serial logs, photos, screenshots | A |
-| Telemetry and remote control latency | At least 10 trials per metric; min, mean, max; correlated ACKs | A, B, C |
+| Telemetry and remote control latency | Aim for 30 valid trials per metric with correlated message and command IDs | A, B, C |
 | Gateway reconnect and RPC timeout | Disconnect/reconnect and failure logs | B |
 | AI classification | Held-out test results, confusion matrix, precision, recall, macro-F1 and inference time | B |
 | Dashboard, RuleChain and alerts | Configuration screenshots and received notifications | C |
 | OTA | Before/after firmware versions, update logs and regression results | A, C |
 
-Store raw measurement records in `tests/`. Distinguish synthetic data from real measurements and firmware-reported states from independently measured physical states.
+### Chapter 4 automated benchmarks
+
+From the repository root, use Python 3.10–3.13 and a virtual environment. The benchmark dependencies reuse the gateway's Paho MQTT client and add aMQTT for the isolated loopback broker, PyYAML for configuration, and Matplotlib for PNG charts.
+
+```bash
+python -m venv .venv/chapter4
+# Activate .venv/chapter4 (Scripts/Activate.ps1 on Windows, bin/activate on Unix).
+python -m pip install -r testing/requirements.txt
+python -m testing.run_tests --mode simulator --trials 30
+python -m testing.run_tests --test telemetry --trials 30
+python -m testing.run_tests --test rpc --trials 30
+python -m testing.run_tests --test mqtt --trials 30
+python -m testing.run_tests --test ai
+python -m testing.run_tests --test notification --config path/to/chapter4.yaml
+python -m testing.run_tests --mode hardware --test ota --config path/to/chapter4.yaml
+python -m testing.report_generator
+python -m unittest testing.test_evidence
+```
+
+Repeat `--test` to select multiple benchmarks. Results include `testing/results/raw/*.csv`, `testing/results/summary.csv`, `testing/results/summary.json`, `testing/charts/*.png`, and [the Chapter 4 report](testing/TEST_REPORT.md). Open the report with the Markdown preview (Ctrl+Shift+V in VS Code) to see the figures. The latest invocation replaces the two summaries and report. Run IDs preserve earlier raw CSVs and charts. Use `--output-dir path` on either command to keep complete reports for separate runs. The simulator uses actual loopback MQTT traffic, the Python gateway and a stand-in CoreIOT receiver.
+
+Every scenario in the report carries an evidence level: `SIMULATED` (one PC, loopback), `OFFLINE (PC)` (AI on stored data), `LAB BROKER`, `HARDWARE` or `Not measured`. Only a PASS at the `HARDWARE` level counts as hardware-verified. Charts are drawn only from valid observations; a scenario without data gets no figure. `python -m testing.example_report` writes a report from invented rows to `build/chapter4-example/` to preview the notification and OTA sections. Every page and chart of it is labeled EXAMPLE DATA; never cite it.
+
+The MQTT benchmark counts unique sequence IDs accepted by the publisher API and received before the configured deadline. It reports publication failures separately from missing deliveries and includes duplicates seen inside the observation window. Throughput is unique deliveries divided by elapsed time from the batch start through the end of publishing or the last first receipt, whichever is later. Batches with missing messages use the full observation window.
+
+#### Run on a lab board and CoreIOT tenant
+
+1. Prepare the isolated board, sensors and broker with the [system integration guide](docs/SYSTEM_INTEGRATION.md). Use a dedicated CoreIOT device and token. Set the same local ID in the firmware's ignored `firmware/include/config.local.h` with `SMART_CLASSROOM_DEVICE_ID` and in `hardware.device_id`. Build and flash the matching measurement environment during normal lab commissioning.
+
+   ```bash
+   pio run -d firmware -e yolo_uno_measurement
+   pio run -d firmware -e yolo_bit_s3_measurement
+   ```
+
+2. Create a local YAML override using [the configuration template](testing/config.yaml). Set `hardware.enabled: true`, `device_id`, `board`, `network`, and `tenant_version`. If you use the humidity/LED sandbox, set `minimal: true`. Synchronize the PC, board and CoreIOT clocks, then record the UTC check, time source and method in `clock_evidence` and the maximum estimated pairwise offset in `max_clock_error_ms`. Without that evidence, use the gateway's single-clock RPC round trip. Keep the standalone gateway bridge stopped while the harness owns the device MQTT token. For the independent MQTT benchmark, allow the test account to publish and subscribe under `classroom-benchmark/#` on the lab broker.
+3. Use [the gateway environment template](gateway/.env.example) for MQTT settings and configure `COREIOT_MQTT_URL` with `mqtts://`. Add `COREIOT_TENANT_URL`, `COREIOT_REST_AUTH` (a `Bearer` token or `ApiKey`), and `BENCHMARK_COREIOT_ENTITY_ID` (the lab device UUID) to the ignored environment file.
+4. For telemetry timing, branch the lab profile's incoming telemetry before its usual Save Timeseries node. Add a **Script Filter** with JavaScript `return msgType === "POST_TELEMETRY_REQUEST" && msg.deviceId === "YOUR-LAB-ID" && typeof msg.benchmarkMessageId === "string";`. Connect **True** to a **Script Transformation** using [coreiot_receipt.js](testing/coreiot_receipt.js), then **Success** to a separate **Save Timeseries** node. Keep the normal telemetry branch connected. Read back `benchmarkReceipt` once to confirm the node records the expected physical device ID and message ID. Its timestamp marks the first instrumented CoreIOT rule stage. Historical REST polling only retrieves that timestamp. [ThingsBoard time-series REST API](https://thingsboard.io/docs/reference/rest-api/#get-time-series-range)
+5. For active RPC, disable competing automation and set `hardware.rpc_method` to `setLamp` on a Yolo UNO with a supported lamp, or `setDoor` on an extended profile with manual door mode active and the servo unloaded and clear. The harness alternates the reported actuator state and attempts to restore the initial state. The runner requires `--confirm-lab-rpc` before sending commands.
+
+   ```bash
+   python -m testing.run_tests --mode hardware --trials 30 --config path/to/chapter4.yaml --env-file gateway/.env --confirm-lab-rpc --output-dir build/chapter4-hardware
+   python -m testing.run_tests --mode hardware --test telemetry --trials 30 --config path/to/chapter4.yaml --env-file gateway/.env --output-dir build/chapter4-hardware
+   python -m testing.run_tests --mode hardware --test rpc --trials 30 --config path/to/chapter4.yaml --env-file gateway/.env --confirm-lab-rpc --output-dir build/chapter4-hardware
+   python -m testing.run_tests --mode hardware --test mqtt --trials 30 --config path/to/chapter4.yaml --env-file gateway/.env --output-dir build/chapter4-hardware
+   ```
+
+The telemetry clock starts at publish preparation on the board. An RPC trial stores the gateway receipt, local command publish, board receipt, ACK send and gateway ACK receipt timestamps. The gateway RTT uses a monotonic clock. Actuator state comes from the firmware ACK. The lab broker delivery benchmark uses two PC clients with the configured QoS.
+
+#### Supply held-out AI data or operator evidence
+
+- **AI.** The benchmark imports the gateway humidity-event model (`ai/humidity.py`, `ai/train.py`, `ai/humidity_model.json`, merged on `origin/main` in commit `41d99ef`). It reuses `ai.train`'s synthetic generator and whole-session split, times `HumidityModel.predict` per six-reading window on the PC, and refits the model on the training partition to verify that the stored model never saw the held-out sessions. This branch predates that merge. Until it is merged, extract a read-only copy into the ignored `build/` folder and use the matching override:
+
+  ```bash
+  mkdir -p build/ai-origin-main
+  git archive -o build/ai-origin-main.tar origin/main ai
+  tar -xf build/ai-origin-main.tar -C build/ai-origin-main
+  git rev-parse --short origin/main > build/ai-origin-main/SOURCE_REVISION
+  python -m testing.run_tests --mode simulator --trials 30 --config testing/config.ai-origin-main.yaml
+  ```
+
+  Without the package the AI scenario reports SKIPPED. For real sensor data, record labeled six-reading windows (`session,label,rh1..rh6`) as described in the AI README and set `ai.evaluation_data` to that CSV with `data_origin: real_sensor`; the benchmark rejects windows that overlap the training data. To evaluate a model retrained on recordings, point `ai.model` (relative to `ai.module_dir`) and `ai.training_data` at the `python -m ai.train --dataset` output and input. The model runs in CPython on the PC gateway, not as TinyML on the ESP32.
+- **Notifications.** Follow the [humidity Web inbox procedure](coreiot/minimal/NOTIFICATIONS.md#verify-receipt-and-recovery). For each trial, start at or below the recovery threshold (75% RH by default), verify the alarm clears, and submit or observe a new crossing at or above 80% RH. Record the thresholds with the evidence. Record the new alarm's creation time and its `details.sampleTs`, then check the approved recipient's **Inbox → All** for the matching item. Use synchronized UTC timestamps and record observation precision and timeout. Set `receipt_basis` to `inbox_timestamp` when the item has a delivery timestamp or `first_observed` when the recipient logs the first sighting. The report shows first observation as a separate upper bound. Set `outcome` to `received`, `not_received` after observing the inbox through the timeout, or `unconfirmed` when inbox access is unavailable. Use distinct alarm and notification IDs or a unique operator reference for each inbox item. Set `notification.evidence_csv` and `data_origin` (`synthetic_tenant` or `hardware_tenant`). With `fetch_alarm_times: true` and `--env-file gateway/.env`, the analyzer can fetch the creation time and `sampleTs` by alarm ID. Capture or fetch the alarm before subsequent readings update the details. [ThingsBoard alarm REST endpoint](https://github.com/thingsboard/thingsboard/blob/master/application/src/main/java/org/thingsboard/server/controller/AlarmController.java)
+
+  ```csv
+  trial_id,device_id,crossed_utc_ms,alarm_id,alarm_created_utc_ms,alarm_sample_utc_ms,notification_id,received_utc_ms,receipt_basis,outcome,evidence_ref
+  ```
+
+- **OTA.** Use the [native CoreIOT lab procedure](coreiot/platform/OTA.md#physical-ota-acceptance-checklist) with a dedicated Yolo UNO and reviewed firmware. An authorized operator assigns the package in CoreIOT and records the UTC assignment time. Record completion only after checking the new version in the physical serial boot log and fresh telemetry after reconnection. Reference the assignment, serial and telemetry evidence. Enter `outcome` as `success` or `failed` and `reboot_confirmed` and `reconnected` as `yes`, `no` or `unknown`. Configure `ota.evidence_csv` and `ota.lab_device_id`. Repeat with a safe, reviewed baseline recovery between attempts. The benchmark analyzes those records without issuing updates. The repository's HTTPS package download check establishes package delivery separately.
+
+  ```csv
+  trial_id,device_id,started_utc_ms,completed_utc_ms,before_version,expected_version,after_version,reboot_confirmed,reconnected,outcome,evidence_ref
+  ```
 
 ## 10. Report and Submission
 

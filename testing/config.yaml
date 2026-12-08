@@ -1,0 +1,55 @@
+trials: 30
+minimum_valid_trials: 30
+
+simulator:
+  timeout_s: 5
+
+mqtt:
+  messages_per_trial: 100
+  qos: 1
+  delivery_window_s: 1.0
+  minimum_delivery_pct: 100
+
+hardware:
+  # Use a dedicated lab entity and real (non-mock) measurement build.
+  enabled: false
+  device_id: ""
+  minimal: false
+  board: ""
+  network: ""
+  tenant_version: ""
+  # Record how the board, gateway and CoreIOT clocks were checked in UTC.
+  clock_evidence: ""
+  max_clock_error_ms: null
+  telemetry_timeout_s: 240
+  # setLamp (Yolo UNO) or setDoor (extended profile, clear/unloaded servo).
+  rpc_method: ""
+
+ai:
+  # Folder that contains the gateway AI package ai/ (humidity.py, train.py, humidity_model.json).
+  # ".." is this repository. Paths are relative to the YAML file that sets them.
+  module_dir: ..
+  # Model file, relative to module_dir.
+  model: ai/humidity_model.json
+  # What the model was trained on: "synthetic" (ai.train generator) or a labeled CSV
+  # with session,label,rh1..rh6 columns. Seed drives generation and the session split.
+  training_data: synthetic
+  seed: 261
+  # "held_out" evaluates the held-out sessions of training_data. Otherwise give a
+  # separately recorded labeled CSV; it is checked for overlap with the training windows.
+  evaluation_data: held_out
+  # synthetic or real_sensor. Must be synthetic for the generator's held-out sessions.
+  data_origin: synthetic
+  warmup: 10
+  minimum_accuracy_pct: null
+
+notification:
+  evidence_csv: ""
+  # synthetic_tenant or hardware_tenant
+  data_origin: ""
+  fetch_alarm_times: false
+
+ota:
+  evidence_csv: ""
+  lab_device_id: ""
+  minimum_successful_trials: 2

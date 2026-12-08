@@ -1,0 +1,32 @@
+scenario,evidence,scope,status,raw_rows,metric,unit,trials,valid,excluded,mean,min,max,median,stddev,p95,numerator,denominator,percentage
+telemetry,SIMULATED - same host,simulator / same host,PASS,30,latency_ms,ms,30,30,0,11.878953333333333,10.3784,43.4931,10.806249999999999,5.9730275635550605,11.04965,,,
+rpc,SIMULATED - same host,simulator / same host,PASS,30,gateway_processing_ms,ms,30,30,0,0.06437,0.054,0.0849,0.06385,0.007034944795509207,0.07857,,,
+rpc,SIMULATED - same host,simulator / same host,PASS,30,gateway_to_device_ms,ms,30,30,0,0.8213833333333334,0.6268,1.2234,0.7847999999999999,0.15180683752565374,1.12414,,,
+rpc,SIMULATED - same host,simulator / same host,PASS,30,device_processing_ms,ms,30,30,0,0.03421,0.0226,0.0541,0.03175,0.008219168092813959,0.052774999999999996,,,
+rpc,SIMULATED - same host,simulator / same host,PASS,30,device_to_gateway_ack_ms,ms,30,30,0,36.471180000000004,9.9447,56.4337,51.193,21.70979324626212,56.2189,,,
+rpc,SIMULATED - same host,simulator / same host,PASS,30,rpc_to_ack_ms,ms,30,30,0,37.39114333333334,10.9047,57.3345,52.0467,21.668034281667218,56.977145,,,
+rpc,SIMULATED - same host,simulator / same host,PASS,30,client_round_trip_ms,ms,30,30,0,59.60845666666667,31.5254,104.3414,74.54305,23.13821332575308,78.080985,,,
+rpc,SIMULATED - same host,simulator / same host,PASS,30,timeout_rate,%,,,,,,,,,,0,30,0.0
+rpc,SIMULATED - same host,simulator / same host,PASS,30,command_failure_rate,%,,,,,,,,,,0,30,0.0
+mqtt,SIMULATED - same-host loopback broker,same-host MQTT loopback,PASS,3000,delivery_rate,%,,,,,,,,,,3000,3000,100.0
+mqtt,SIMULATED - same-host loopback broker,same-host MQTT loopback,PASS,3000,delivery_pct,%,30,30,0,100.0,100.0,100.0,100.0,0.0,100.0,,,
+mqtt,SIMULATED - same-host loopback broker,same-host MQTT loopback,PASS,3000,throughput_msg_s,messages/s,30,30,0,597.4585672479069,515.6337577171038,628.3396251074461,600.4335576198548,23.21220401359168,624.5355302208982,,,
+ai,OFFLINE (PC) - synthetic held-out data,synthetic held-out data,PASS,128,precision[stable],%,,,,,,,,,,32,37,86.48648648648648
+ai,OFFLINE (PC) - synthetic held-out data,synthetic held-out data,PASS,128,recall[stable],%,,,,,,,,,,32,32,100.0
+ai,OFFLINE (PC) - synthetic held-out data,synthetic held-out data,PASS,128,f1[stable],%,,,,,,,,,,64,69,92.7536231884058
+ai,OFFLINE (PC) - synthetic held-out data,synthetic held-out data,PASS,128,precision[humidity_rising],%,,,,,,,,,,28,34,82.3529411764706
+ai,OFFLINE (PC) - synthetic held-out data,synthetic held-out data,PASS,128,recall[humidity_rising],%,,,,,,,,,,28,32,87.5
+ai,OFFLINE (PC) - synthetic held-out data,synthetic held-out data,PASS,128,f1[humidity_rising],%,,,,,,,,,,56,66,84.84848484848484
+ai,OFFLINE (PC) - synthetic held-out data,synthetic held-out data,PASS,128,precision[humidity_falling],%,,,,,,,,,,31,39,79.48717948717949
+ai,OFFLINE (PC) - synthetic held-out data,synthetic held-out data,PASS,128,recall[humidity_falling],%,,,,,,,,,,31,32,96.875
+ai,OFFLINE (PC) - synthetic held-out data,synthetic held-out data,PASS,128,f1[humidity_falling],%,,,,,,,,,,62,71,87.32394366197182
+ai,OFFLINE (PC) - synthetic held-out data,synthetic held-out data,PASS,128,precision[humidity_fluctuating],%,,,,,,,,,,18,18,100.0
+ai,OFFLINE (PC) - synthetic held-out data,synthetic held-out data,PASS,128,recall[humidity_fluctuating],%,,,,,,,,,,18,32,56.25
+ai,OFFLINE (PC) - synthetic held-out data,synthetic held-out data,PASS,128,f1[humidity_fluctuating],%,,,,,,,,,,36,50,72.0
+ai,OFFLINE (PC) - synthetic held-out data,synthetic held-out data,PASS,128,macro_precision,%,,,,,,,,,,,,87.08165178753414
+ai,OFFLINE (PC) - synthetic held-out data,synthetic held-out data,PASS,128,macro_recall,%,,,,,,,,,,,,85.15625
+ai,OFFLINE (PC) - synthetic held-out data,synthetic held-out data,PASS,128,macro_f1,%,,,,,,,,,,,,84.23151292471562
+ai,OFFLINE (PC) - synthetic held-out data,synthetic held-out data,PASS,128,accuracy,%,,,,,,,,,,109,128,85.15625
+ai,OFFLINE (PC) - synthetic held-out data,synthetic held-out data,PASS,128,inference_ms,ms,128,128,0,0.00708984375,0.0053,0.0562,0.0066,0.004431132519849138,0.007664999999999999,,,
+notification,NOT MEASURED,manual recipient confirmation,MANUAL REQUIRED,0,,,,,,,,,,,,,,
+ota,NOT MEASURED,lab OTA / operator evidence,MANUAL REQUIRED,0,,,,,,,,,,,,,,
